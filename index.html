@@ -3001,7 +3001,8 @@ function reach(){
  c.appendChild(t);c.classList.add('reach');
 }
 /* ---------- QR ---------- */
-function phoneUrl(){var base=location.href.split('#')[0];return base+'#phone-'+S.dest.id+(S.lang==='de'?'-de':'')+(S.stepfree?'-sf':'')}
+var PUBLIC_URL='https://claude.ai/artifact/D2oHxrVZAGNEyTvRtjdsFz';
+function phoneUrl(){var hosted=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)&&!/claude\.(ai|com)$|claudeusercontent/.test(location.hostname);var base=hosted?location.href.split('#')[0]:PUBLIC_URL;return base+'#phone-'+S.dest.id+(S.lang==='de'?'-de':'')+(S.stepfree?'-sf':'')}
 function qrSvg(text){
  try{var q=qrcode(0,'M');q.addData(text);q.make();var n=q.getModuleCount(),qt=3,sz=n+qt*2,p='';
   for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))p+='M'+(c+qt)+' '+(r+qt)+'h1v1h-1z';
