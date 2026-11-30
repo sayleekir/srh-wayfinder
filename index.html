@@ -416,6 +416,12 @@ h3.q{font-size:32px;font-weight:700;margin:0}
 @media(max-width:700px){#bar{padding:6px 8px!important;gap:6px!important;flex-wrap:nowrap!important;min-height:0!important}#bar>b,#bar>span{display:none!important}#bar select{flex:1;min-width:0;max-width:none;font-size:13px!important;padding:6px!important}#bar button{font-size:13px!important;padding:6px 10px!important;white-space:nowrap}#work{padding:4px!important}}
 #bar{display:none!important}
 #work{top:0!important;height:100vh!important;height:100dvh!important}
+
+.ph2 .pimg{position:absolute;left:12px;right:12px;top:134px;bottom:14px;border-radius:20px;background-size:cover;background-position:center;overflow:hidden;z-index:1}
+.ph2 .pimg .rarr{width:84px;height:160px;position:absolute}
+.ph2 .pstepcard+.pback2{top:auto;bottom:auto;display:none}
+body.phone-mode #pwrap{height:100dvh!important}
+body.phone-mode #phone{height:100dvh}
 </style>
 </head>
 <body>
@@ -3091,6 +3097,7 @@ function syncPhoneAuto(){
 /* ================= PHONE ================= */
 var phone=$('#phone');
 function phoneTop(){return '<div class="top"><div class="lg">'+LOGO+'</div><button class="lang"'+A('plang')+'>'+PL('DE','EN')+'</button></div>'}
+function phPhoto(k,d){var pk=routePhotoKey(k,d);return {service:PHOTOS.service,lift:PHOTOS.lift,hall:PHOTOS.hall}[pk]||PHOTOS[pk]||PHOTOS.hall}
 function renderPhone(){
  if(!P.dest)P.dest=ALL.library;
  var d=P.dest,html;
@@ -3102,12 +3109,12 @@ function renderPhone(){
   '</div><div class="foot"><button class="pb p"'+A('pgo')+'>'+PL('Let’s go','Los geht’s')+'</button></div></div>';
  } else if(P.s==='steps'){
   var st=stepsFor(d,P.mode,P.lang);if(P.rev)st=st.slice().reverse();var n=st.length,i=Math.min(P.i,n-1);
-  html='<div class="ph2"><div class="phero"><div class="pstepcard"><span class="ci">'+ic(st[i].k)+'</span><div><small>'+PL('Step '+(i+1)+' of '+n,'Schritt '+(i+1)+' von '+n)+'</small><b>'+esc(st[i].t)+'</b></div></div><button class="pback2"'+A('pback')+' aria-label="Back to preview">'+ic('arrow','flip')+'</button></div>'+
+  html='<div class="ph2"><div class="phero"><div class="pimg" style="background-image:url('+phPhoto(st[i].k,d)+')">'+routeArrows(routePhotoKey(st[i].k,d))+'</div><div class="pstepcard"><span class="ci">'+ic(st[i].k)+'</span><div><small>'+PL('Step '+(i+1)+' of '+n,'Schritt '+(i+1)+' von '+n)+'</small><b>'+esc(st[i].t)+'</b></div></div><button class="pback2"'+A('pback')+' aria-label="Back to preview">'+ic('arrow','flip')+'</button></div>'+
   '<div class="sheet low"><div class="pm"><b>'+minsFor(d,P.mode)+PL(' min',' Min.')+'</b> · '+PL('Building B','Gebäude B')+' · '+PL('Level ','Ebene ')+d.lvl+'</div><div class="pbar">'+st.map(function(_,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div>'+
   (i===n-1?'<button class="pb p"'+A('parrive')+'>'+PL('I’m here','Ich bin da')+'</button>':'<button class="pb p"'+A('pnext')+'>'+PL('Next','Weiter')+' '+ic('arrow')+'</button>')+'</div></div>';
  } else if(P.s==='preview'){
   var pst=stepsFor(d,P.mode,P.lang);if(P.rev)pst=pst.slice().reverse();var o2=isOpen(d);
-  html='<div class="ph2"><div class="phero short"><button class="pback2"'+A('pclose')+' aria-label="Back">'+ic('arrow','flip')+'</button></div>'+
+  html='<div class="ph2"><div class="phero short" style="background-image:url('+phPhoto('door',d)+');background-size:cover;background-position:center"><button class="pback2"'+A('pclose')+' aria-label="Back">'+ic('arrow','flip')+'</button></div>'+
   '<div class="sheet"><i class="grab"></i><h1 class="pt">'+esc(nm(d,P.lang))+'</h1><div class="pm"><b>'+minsFor(d,P.mode)+PL(' min',' Min.')+'</b> · '+PL('Building B','Gebäude B')+' · '+PL('Level ','Ebene ')+d.lvl+'</div>'+(o2===null?'':'<div class="po'+(o2?'':' no')+'"><i></i>'+(o2?PL('Open now','Jetzt geöffnet'):PL('Closed now','Jetzt geschlossen'))+'</div>')+
   '<div class="prow"><button class="pb s"'+A('pbt')+'>'+ic('reset')+PL('Backtrack','Rückweg')+'</button><button class="pb p"'+A('pstart')+'>'+PL('Start route','Route starten')+'</button></div>'+
   '<ol class="plist">'+pst.map(function(s,j){return '<li><i>'+(j+1)+'</i><span>'+esc(s.t)+'</span></li>'}).join('')+'</ol></div></div>';
