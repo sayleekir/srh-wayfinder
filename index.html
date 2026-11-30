@@ -394,7 +394,7 @@ h3.q{font-size:32px;font-weight:700;margin:0}
 .ph2 .plist li i{width:26px;height:26px;border-radius:50%;background:var(--p);color:#fff;font-style:normal;font-weight:700;font-size:13px;display:grid;place-items:center;flex:none}
 .ph2 .pbar{display:flex;gap:5px}.ph2 .pbar i{flex:1;height:6px;border-radius:3px;background:#DDDAD8}.ph2 .pbar i.on{background:var(--p)}
 .photo.has-img{background-image:var(--img)!important;background-size:cover!important;background-position:center!important}
-.mapcard .rarr{position:absolute;width:150px;height:285px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));pointer-events:none}
+.mapcard .rarr{position:absolute;width:104px;height:198px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));pointer-events:none}
 .mapcard .rarr svg{width:100%!important;height:100%!important;display:block}
 .mapcard .nbadge{position:absolute;left:24px;top:24px;z-index:2}
 .mapcard.photoc{background-size:cover!important;background-position:center!important;border:0!important}
@@ -421,7 +421,7 @@ body.phone-mode #pwrap{height:100dvh!important}
 body.phone-mode #phone{height:100dvh}
 
 .ph2 .pimg{position:absolute;inset:0;background-size:cover;background-position:center;overflow:hidden;z-index:0}
-.ph2 .pimg .rarr{width:130px;height:250px;position:absolute}
+.ph2 .pimg .rarr{width:90px;height:171px;position:absolute}
 .ph2 .pback2{z-index:3}
 .ph2 .phero.short{height:min(400px,46%)}
 .ph2 .sheet.low{margin-top:-24px}
@@ -2936,7 +2936,7 @@ SCREENS.dest=function(){
  info(L('Opening hours','Öffnungszeiten'),d.hrs?d.hrs[S.lang==='de'?1:0]:(d.hrsTxt?d.hrsTxt[S.lang==='de'?1:0]:L('[hours to be confirmed]','[Zeiten noch zu bestätigen]')))+
  (d.find?info(L('What you’ll find','Was du findest'),d.find[S.lang==='de'?1:0]):''))+
  actions(btn(L('Show route','Route zeigen'),'primary','route')+btn(L('Send to my phone','Aufs Handy senden'),'secondary','go','qr'),'stack'))};
-var ARR={service:[68,74,34],lift:[50,82,0],hall:[53,76,0],library:[52,78,3],community:[46,80,0],cube:[44,80,26]};
+var ARR={service:[58,84,30],lift:[50,86,0],hall:[50,88,0],library:[51,84,2],community:[48,86,0],cube:[46,86,22]};
 function routePhotoKey(k,d){var m={up:'service',lift:'lift',left:'hall',right:'hall',ramp:'hall',stairs:'hall'};if(k==='door')return PHOTOS[d.id]?d.id:'hall';return m[k]||'hall'}
 function routeArrows(pk){
  var p=ARR[pk];if(!p)return '';
