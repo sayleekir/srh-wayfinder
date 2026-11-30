@@ -427,6 +427,11 @@ body.phone-mode #phone{height:100dvh}
 .ph2 .sheet.low{margin-top:-24px}
 .ph2 .sheet .pb{flex:none;height:54px;border-radius:14px;font-size:17px}
 .ph2 .prow .pb{flex:1;height:54px;border-radius:14px;font-size:17px}
+
+@keyframes rarrWave{0%,100%{opacity:.15}30%{opacity:1}60%{opacity:.15}}
+.rarr .ca{animation:rarrWave 1.5s ease-in-out infinite;opacity:.15}
+.rarr .ca.c2{animation-delay:0s}.rarr .ca.c1{animation-delay:.25s}.rarr .ca.c0{animation-delay:.5s}
+@media(prefers-reduced-motion:reduce){.rarr .ca{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -2936,7 +2941,7 @@ function routePhotoKey(k,d){var m={up:'service',lift:'lift',left:'hall',right:'h
 function routeArrows(pk){
  var p=ARR[pk];if(!p)return '';
  var ch='<path d="M6 54 L50 10 L94 54 L94 76 L50 32 L6 76 Z" fill="#fff" stroke="#D54407" stroke-width="6" stroke-linejoin="round"/>';
- return '<div class="rarr" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%) perspective(520px) rotateX(58deg) rotateZ('+p[2]+'deg)"><svg viewBox="0 0 100 190"><g opacity=".45">'+ch+'</g><g opacity=".75" transform="translate(0,48)">'+ch+'</g><g transform="translate(0,96)">'+ch+'</g></svg></div>'}
+ return '<div class="rarr" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%) perspective(520px) rotateX(58deg) rotateZ('+p[2]+'deg)"><svg viewBox="0 0 100 190"><g class="ca c0"><g>'+ch+'</g></g><g class="ca c1"><g transform="translate(0,48)">'+ch+'</g></g><g class="ca c2"><g transform="translate(0,96)">'+ch+'</g></g></svg></div>'}
 SCREENS.route=function(){
  var d=S.dest,mode=S.stepfree?'stepfree':'fast',st=stepsFor(d,mode,S.lang),n=st.length,i=Math.min(S.step,n-1),mins=minsFor(d,mode),left=Math.max(0,Math.round(mins*(n-1-i)/(n-1))),o=isOpen(d);
  return shell(content('<div class="titlerow"><h2 style="font-size:48px">'+esc(nm(d))+'</h2>'+(d.lvl>1?'<div class="lvl2">'+L('Ground floor → Level '+(d.lvlTxt||d.lvl),'Erdgeschoss → Ebene '+(d.lvlTxt||d.lvl))+'</div>':(o===null?'':'<div class="open'+(o?'':' no')+'">'+(o?L('OPEN NOW','JETZT GEÖFFNET'):L('CLOSED NOW','JETZT GESCHLOSSEN'))+'</div>'))+'</div>'+
