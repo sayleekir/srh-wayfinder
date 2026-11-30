@@ -417,11 +417,16 @@ h3.q{font-size:32px;font-weight:700;margin:0}
 #bar{display:none!important}
 #work{top:0!important;height:100vh!important;height:100dvh!important}
 
-.ph2 .pimg{position:absolute;left:12px;right:12px;top:134px;bottom:14px;border-radius:20px;background-size:cover;background-position:center;overflow:hidden;z-index:1}
-.ph2 .pimg .rarr{width:84px;height:160px;position:absolute}
-.ph2 .pstepcard+.pback2{top:auto;bottom:auto;display:none}
 body.phone-mode #pwrap{height:100dvh!important}
 body.phone-mode #phone{height:100dvh}
+
+.ph2 .pimg{position:absolute;inset:0;background-size:cover;background-position:center;overflow:hidden;z-index:0}
+.ph2 .pimg .rarr{width:130px;height:250px;position:absolute}
+.ph2 .pback2{z-index:3}
+.ph2 .phero.short{height:min(400px,46%)}
+.ph2 .sheet.low{margin-top:-24px}
+.ph2 .sheet .pb{flex:none;height:54px;border-radius:14px;font-size:17px}
+.ph2 .prow .pb{flex:1;height:54px;border-radius:14px;font-size:17px}
 </style>
 </head>
 <body>
