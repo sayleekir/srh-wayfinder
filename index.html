@@ -3001,7 +3001,7 @@ function reach(){
  c.appendChild(t);c.classList.add('reach');
 }
 /* ---------- QR ---------- */
-var PUBLIC_URL='https://claude.ai/artifact/D2oHxrVZAGNEyTvRtjdsFz';
+var PUBLIC_URL='https://srh-wayfinder.simplysaylee.workers.dev/';
 function phoneUrl(){var hosted=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)&&!/claude\.(ai|com)$|claudeusercontent/.test(location.hostname);var base=hosted?location.href.split('#')[0]:PUBLIC_URL;return base+'#phone-'+S.dest.id+(S.lang==='de'?'-de':'')+(S.stepfree?'-sf':'')}
 function qrSvg(text){
  try{var q=qrcode(0,'M');q.addData(text);q.make();var n=q.getModuleCount(),qt=3,sz=n+qt*2,p='';
