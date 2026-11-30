@@ -434,7 +434,7 @@ body.phone-mode #phone{height:100dvh}
 @media(prefers-reduced-motion:reduce){.rarr .ca{animation:none;opacity:1}}
 
 .cvr{position:absolute;inset:0;overflow:hidden;container-type:size;z-index:0}
-.cvi{position:absolute;width:max(100cqw,calc(100cqh*var(--ar)));height:max(100cqh,calc(100cqw/var(--ar)));left:calc((100cqw - max(100cqw,100cqh*var(--ar)))*var(--ax));top:calc((100cqh - max(100cqh,100cqw/var(--ar)))*var(--ay))}
+.cvi{position:absolute;width:max(100cqw,calc(100cqh*var(--ar)));height:max(100cqh,calc(100cqw/var(--ar)));--w:max(100cqw,calc(100cqh*var(--ar)));--h:max(100cqh,calc(100cqw/var(--ar)));left:clamp(calc(100cqw - var(--w)),calc(50cqw - var(--fx)*var(--w)),0px);top:clamp(calc(100cqh - var(--h)),calc(42cqh - var(--fy)*var(--h)),0px)}
 .cvi img{width:100%;height:100%;display:block}
 .hl{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
 .hl i{position:absolute;inset:0;border-radius:50%;border:max(3px,.5cqw) solid #D54407;box-shadow:0 0 0 2px rgba(255,255,255,.85);opacity:0;animation:hlRipple 2s ease-out infinite}
@@ -2951,7 +2951,7 @@ var ARR={service:[58,84,30],lift:[50,86,0],hall:[50,88,0],library:[51,84,2],comm
 function routePhotoKey(k,d){if(k==='lift'&&d.lvl===5)return 'liftpanel';var m={up:'service',lift:'lift',left:'hall',right:'hall',ramp:'hall',stairs:'hall'};if(k==='door')return PHOTOS[d.id]?d.id:'hall';return m[k]||'hall'}
 var LAYER={liftpanel:{ph:'liftpanel',ar:562/528,ax:.5,ay:.5,x:36,y:73.3,d:18},lift:{ph:'lift',ar:1.5,ax:.88,ay:.5,x:84.9,y:78,d:6.2}};
 function routeLayer(pk){var L=LAYER[pk];if(!L)return '';
- return '<div class="cvr"><div class="cvi" style="--ar:'+L.ar+';--ax:'+L.ax+';--ay:'+L.ay+'"><img src="'+PHOTOS[L.ph]+'" alt=""><div class="hl" style="left:'+L.x+'%;top:'+L.y+'%;width:'+L.d+'%"><i></i><i></i><i></i><b></b></div></div></div>'}
+ return '<div class="cvr"><div class="cvi" style="--ar:'+L.ar+';--fx:'+L.x/100+';--fy:'+L.y/100+'"><img src="'+PHOTOS[L.ph]+'" alt=""><div class="hl" style="left:'+L.x+'%;top:'+L.y+'%;width:'+L.d+'%"><i></i><i></i><i></i><b></b></div></div></div>'}
 function routeArrows(pk){
  var p=ARR[pk];if(!p)return '';
  var ch='<path d="M6 54 L50 10 L94 54 L94 76 L50 32 L6 76 Z" fill="#fff" stroke="#D54407" stroke-width="6" stroke-linejoin="round"/>';
