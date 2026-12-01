@@ -2954,7 +2954,7 @@ SCREENS.dest=function(){
  ((TILEIMG[d.id]||ARRIVAL[d.id]||PHOTOS[d.id])?'<div class="photo has-img" style="--img:url('+(TILEIMG[d.id]||ARRIVAL[d.id]||PHOTOS[d.id])+')"></div>':'<div class="photo">'+ic('map')+'<span>'+L('Photo of the '+esc(nm(d).toLowerCase())+' entrance','Foto vom Eingang: '+esc(nm(d)))+'</span></div>')+
  info(L('Opening hours','Öffnungszeiten'),d.hrs?d.hrs[S.lang==='de'?1:0]:(d.hrsTxt?d.hrsTxt[S.lang==='de'?1:0]:L('[hours to be confirmed]','[Zeiten noch zu bestätigen]')))+
  (d.find?info(L('What you’ll find','Was du findest'),d.find[S.lang==='de'?1:0]):''))+
- actions(btn(L('Show route','Route zeigen'),'primary','route')+btn(L('Send to my phone','Aufs Handy senden'),'secondary','go','qr'),'stack'))};
+ actions(btn(L('Scan for directions','Für Wegbeschreibung scannen'),'primary','go','qr',autoIcon('Send to my phone'))+btn(L('Show route','Route zeigen'),'secondary','route'),'stack'))};
 var ARR={service:[58,84,30],lift:[50,86,0],hall:[50,88,0],library:[51,84,2],community:[48,86,0],cube:[46,86,22]};
 function routePhotoKey(k,d){if(k==='lift'&&d.lvl===5)return 'liftpanel';var m={up:'service',lift:'lift',left:'hall',right:'hall',ramp:'hall',stairs:'hall'};if(k==='door')return PHOTOS[d.id]?d.id:'hall';return m[k]||'hall'}
 var LAYER={liftpanel:{ph:'liftpanel',ar:562/528,ax:.5,ay:.5,x:36,y:73.3,d:18},lift:{ph:'lift',ar:1.5,ax:.88,ay:.5,x:84.9,y:78,d:6.2}};
@@ -2972,7 +2972,7 @@ SCREENS.route=function(){
  '<div class="stepcard card"><div><div class="l">'+L('Step','Schritt')+' '+(i+1)+'</div><div class="v">'+esc(st[i].t)+'</div></div>'+ic(st[i].k)+'</div>'+
  '<div><div class="prog">'+st.map(function(_,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div><div class="proginfo"><b>'+L('Step '+(i+1)+' of '+n,'Schritt '+(i+1)+' von '+n)+'</b><span>'+(left?L('About '+left+' min left','Noch ca. '+left+' Min.'):L('You’re here','Du bist da'))+'</span></div></div>'+
  '<div class="arrows"><button class="ibtn'+(i===0?' off':'')+'"'+A('step','-1')+' aria-label="Previous">'+ic('back')+'</button><button class="ibtn'+(i===n-1?' off':'')+'"'+A('step','1')+' aria-label="Next">'+ic('chev')+'</button></div>')+
- actions(btn(L('Send to my phone','Aufs Handy senden'),'secondary','go','qr')+btn(L('Done','Fertig'),'primary','go','feedback')))};
+ actions(btn(L('Scan for directions','Für Wegbeschreibung scannen'),'primary','go','qr',autoIcon('Send to my phone'))+btn(L('Done','Fertig'),'secondary','go','feedback')))};
 SCREENS.qr=function(){
  var d=S.dest,url=phoneUrl();
  function ns(n,t,tag,ti,meta,mi){return '<div class="nstep2 card"><i>'+n+'</i><div><div class="tt">'+t+'</div><div class="tg2"><span class="tag">'+ic(ti)+tag+'</span><span class="mt">'+ic(mi)+meta+'</span></div></div></div>'}
