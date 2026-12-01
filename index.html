@@ -2920,7 +2920,7 @@ SCREENS.idle=function(){
  ftr(false)+'</div>'};
 SCREENS.home=function(){
  var order=['service','creative','cube','community'],r=order.map(function(i){return ALL[i]});
- return shell(content('<h2>'+L('Find a room','Raum finden')+'</h2>'+'<div class="tiles two">'+r.map(function(p){return tile(p.ic||'pin',nm(p),0,'dest',p.id)}).join('')+'</div>'),{nohome:true})};
+ return shell(content('<h2>'+L('Where would you like to go?','Wohin möchten Sie gehen?')+'</h2>'+'<div class="tiles two">'+r.map(function(p){return tile(p.ic||'pin',nm(p),0,'dest',p.id)}).join('')+'</div>'),{nohome:true})};
 SCREENS.warn=function(){return SCREENS.home()};
 SCREENS.unavailable=function(){
  return shell(content('<div style="height:420px"></div><div class="badge big2">'+ic('info')+'</div><h2 class="center" style="font-size:60px;margin-top:14px">'+L('This service is not available','Dieser Dienst ist nicht verfügbar')+'</h2><p class="center" style="font-size:30px;color:#575756;line-height:1.35;margin:0">'+L('Please try again in a moment, or ask the Service hub for help.','Bitte versuche es gleich noch einmal oder frage am Service Hub nach Hilfe.')+'</p>')+actions(btn(L('Try again','Erneut versuchen'),'primary','go','home','reset')+btn(L('Ask for help','Hilfe holen'),'secondary','go','help','hand'),'stack'),{nohome:true})};
@@ -2945,7 +2945,7 @@ SCREENS.settings=function(){
  sr(L('Share feedback','Feedback geben'),L('Help us improve your experience','Hilf uns, besser zu werden'),sel('go','feedback'))+'</div>')+actions(btn(L('Reset to default','Zurücksetzen'),'secondary','reset','','reset')+btn(L('Done','Fertig'),'primary','back','','check')))};
 SCREENS.find=function(){
  var order=['service','creative','cube','community'],r=order.map(function(i){return ALL[i]});
- return shell(content('<h2>'+L('Find a room','Raum finden')+'</h2>'+'<div class="tiles two">'+r.map(function(p){return tile(p.ic||'pin',nm(p),0,'dest',p.id)}).join('')+'</div>'))};
+ return shell(content('<h2>'+L('Where would you like to go?','Wohin möchten Sie gehen?')+'</h2>'+'<div class="tiles two">'+r.map(function(p){return tile(p.ic||'pin',nm(p),0,'dest',p.id)}).join('')+'</div>'))};
 SCREENS.dest=function(){
  var d=S.dest,o=isOpen(d);
  return shell(content('<div class="titlerow"><h2>'+esc(nm(d))+'</h2>'+(o===null?'':'<div class="open'+(o?'':' no')+'">'+(o?L('OPEN NOW','JETZT GEÖFFNET'):L('CLOSED NOW','JETZT GESCHLOSSEN'))+'</div>')+'</div>'+
