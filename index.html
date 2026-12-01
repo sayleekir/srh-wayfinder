@@ -2801,9 +2801,10 @@ var PLACES=[
  {id:'library',n:['Library','Bibliothek'],lvl:1,shed:'Shed 2',min:2,ic:'book',open:true,hrs:['Monday–Friday · 9:00 am – 3:30 pm','Montag–Freitag · 9:00 – 15:30 Uhr'],find:['Books · Journals · CDs · Quiet time','Bücher · Zeitschriften · CDs · Ruhezeit']},
  {id:'libgroup',n:['Library group study room','Bibliothek Gruppenarbeitsraum'],lvl:1,shed:'Shed 2',min:2,ic:'book'},
  {id:'libhelp',n:['Library help desk','Bibliothek Infotheke'],lvl:1,shed:'Shed 2',min:2,ic:'info'},
- {id:'community',n:['Community space','Community-Bereich'],lvl:5,min:2,ic:'comm',find:['Events · Meeting corners · Quiet seating','Events · Treffpunkte · Sitzecken']},
- {id:'cube',n:['Cube','Cube'],lvl:2,lvlTxt:'[ ]',min:2,ic:'cube'},
- {id:'service',n:['Service desk','Service Desk'],lvl:1,lvlTxt:'[ ]',min:3,ic:'user',hrsTxt:['Open now · Hours: [to be confirmed]','Jetzt geöffnet · Zeiten: [noch zu bestätigen]']}
+ {id:'community',n:['5th Floor Community Space','Community Space (5. OG)'],lvl:5,min:2,ic:'comm',find:['Events · Meeting corners · Quiet seating','Events · Treffpunkte · Sitzecken']},
+ {id:'cube',n:['CUBE · Library','CUBE · Bibliothek'],lvl:2,min:2,ic:'cube'},
+ {id:'creative',n:['Creative Lab','Creative Lab'],lvl:1,min:3,ic:'bolt'},
+ {id:'service',n:['Student Services','Student Services'],lvl:1,min:3,ic:'user',hrsTxt:['Open now · Hours: [to be confirmed]','Jetzt geöffnet · Zeiten: [noch zu bestätigen]']}
 ];
 var DEPTS=[['dep-admissions','Admissions & study advice','Zulassung & Studienberatung'],['dep-student','Student office','Studierendenbüro'],['dep-intl','International office','International Office'],['dep-career','Career service','Karriereservice'],['dep-it','IT support','IT-Support'],['dep-library','Library','Bibliothek'],['dep-finance','Finance & tuition','Finanzen & Studiengebühren']];
 var FACS=[['toilet','Toilet','Toilette','wc'],['acctoilet','Accessible toilet','Barrierefreie Toilette','acc'],['lifts','Lifts','Aufzüge','lift'],['printers','Printers','Drucker','printer'],['lockers','Lockers','Schließfächer','key'],['cafe','Cafe','Café','coffee'],['common','Common area','Gemeinschaftsbereich','comm'],['quiet','Quiet room','Ruheraum','door'],['exits','Exits','Ausgänge','exit'],['firstaid','First aid','Erste Hilfe','cross'],['water','Water','Wasser','water'],['parking','Parking','Parkplatz','park']];
@@ -2819,8 +2820,15 @@ function nm(d,lg){return d.n[(lg||S.lang)==='de'?1:0]}
 function lvTxt(d,lg){var de=(lg||S.lang)==='de';var x=d.lvlTxt||d.lvl;return (de?'Ebene ':'Level ')+x+(d.shed?' · '+d.shed:'')}
 function isOpen(d){ if(!d.open)return null; var t=new Date(),dy=t.getDay(),m=t.getHours()*60+t.getMinutes(); return dy>=1&&dy<=5&&m>=540&&m<=930 }
 
-/* ---------- route steps (placeholder content) ---------- */
-function stepsFor(d,mode,lg){
+/* ---------- route steps ---------- */
+var VBASE='https://srh-find-your-way-web.vercel.app/photos/';
+var ROUTES={"service": {"b": "ss", "ks": [1, 2, 3, 4, 5], "s": [["Go through the doorway under the Service Hub sign.", "Gehen Sie durch den Durchgang unter dem Schild „Service Hub“."], ["Follow the Service Hub signs along the corridor.", "Folgen Sie den „Service Hub“-Schildern den Flur entlang."], ["At the 221D · EG sign, take one of the lifts.", "Nehmen Sie am Schild „221D · EG“ einen der Aufzüge."], ["Take the lift up to floor 1.", "Fahren Sie mit dem Aufzug hoch in die 1. Etage."], ["On floor 1, follow the Service Hub sign through the glass door.", "Folgen Sie in der 1. Etage dem Schild „Service Hub“ durch die Glastür."]]}, "creative": {"b": "cl", "ks": [2, 4, 5, 6, 7], "s": [["Leave through the automatic glass doors.", "Gehen Sie durch die automatischen Glastüren hinaus."], ["Follow the path. The SRH sculpture stays on your right.", "Folgen Sie dem Weg. Die SRH-Skulptur bleibt rechts von Ihnen."], ["Continue past the wooden stump seats.", "Gehen Sie an den Sitzen aus Baumstümpfen vorbei."], ["Enter the white building with the orange SRH sign (door 221B).", "Betreten Sie das weiße Gebäude mit dem orangefarbenen SRH-Schild (Tür 221B)."], ["Take the lift to floor 1.", "Fahren Sie mit dem Aufzug in die 1. Etage."], ["Leave the lift and go through the large black door.", "Verlassen Sie den Aufzug und gehen Sie durch die große schwarze Tür."], ["On floor 1, follow the “Design Thinking Lab” sign to door 1.01.", "Folgen Sie in der 1. Etage dem Schild „Design Thinking Lab“ bis zur Tür 1.01."]]}, "cube": {"b": "cube", "ks": [2, 4, 5, 7, 8], "s": [["Leave through the automatic glass doors.", "Gehen Sie durch die automatischen Glastüren hinaus."], ["Follow the path. The SRH sculpture stays on your right.", "Folgen Sie dem Weg. Die SRH-Skulptur bleibt rechts von Ihnen."], ["Continue past the wooden stump seats.", "Gehen Sie an den Sitzen aus Baumstümpfen vorbei."], ["Turn left. White SRH building left, grey building right.", "Biegen Sie links ab. Links das weiße SRH-Gebäude, rechts das graue Gebäude."], ["Enter the grey building through the glass double doors.", "Betreten Sie das graue Gebäude durch die gläserne Doppeltür."], ["Inside, follow the orange sign to “2 Library”.", "Folgen Sie drinnen dem orangefarbenen Schild „2 Library“."], ["Take the lift to floor 2.", "Fahren Sie mit dem Aufzug in die 2. Etage."], ["Follow the Library arrow on the opening-hours sign.", "Folgen Sie dem Library-Pfeil auf dem Schild mit den Öffnungszeiten."]]}, "community": {"b": "5f", "ks": [1, 2, 3, 4, 5], "s": [["Go through the glass door marked A.", "Gehen Sie durch die mit „A“ gekennzeichnete Glastür."], ["At the 221C · EG sign, take one of the lifts.", "Nehmen Sie am Schild „221C · EG“ einen der Aufzüge."], ["Take the lift up to floor 5.", "Fahren Sie mit dem Aufzug hoch in die 5. Etage."], ["Leave the lift at floor 5. Look for the 221C · OG 5 sign.", "Verlassen Sie den Aufzug in der 5. Etage. Achten Sie auf das Schild „221C · OG 5“."], ["Go through the glass door into the Community Space.", "Gehen Sie durch die Glastür in den Community Space."]]}};
+ROUTES.library=ROUTES.cube;
+var ARRIVAL={service:VBASE+'ss-arrival.jpg',creative:VBASE+'cl-arrival.jpg',cube:VBASE+'cube-arrival.jpg',library:VBASE+'cube-arrival.jpg'};
+function pad2(n){return (n<10?'0':'')+n}
+function routeSteps(R,lg,kiosk){var de=lg==='de',idx=kiosk?R.ks:R.s.map(function(_,i){return i+1}),last=R.s.length;return idx.map(function(n,j){var t=R.s[n-1][de?1:0],k=/lift|aufzug/i.test(t)?'lift':/turn left|links ab/i.test(t)?'left':'up';if(n===last)k='door';return {k:k,t:t,ph:VBASE+R.b+'-'+pad2(n)+'.jpg'}})}
+function stepsFor(d,mode,lg,kiosk){
+ if(ROUTES[d.id])return routeSteps(ROUTES[d.id],lg,kiosk);
  var de=lg==='de',n=nm(d,lg),f=d.lvl||0,s=[];
  s.push({k:'up',t:de?'Gehe geradeaus durch die Haupthalle.':'Walk straight along the main hall.'});
  if(f>0){
@@ -2910,7 +2918,7 @@ SCREENS.idle=function(){
  '<button class="tstart"'+A('go','home')+'>'+L('Touch to start','Zum Starten tippen')+ic('arrow')+'</button>'+
  ftr(false)+'</div>'};
 SCREENS.home=function(){
- var order=['community','library','service','cube'],r=order.map(function(i){return ALL[i]});
+ var order=['service','creative','cube','community'],r=order.map(function(i){return ALL[i]});
  return shell(content('<h2>'+L('Find a room','Raum finden')+'</h2>'+r.map(function(p){return rowBtn(p.ic||'pin',nm(p),lvTxt(p)+' · '+p.min+' min',p.min+' min','dest',p.id)}).join('')),{nohome:true})};
 SCREENS.warn=function(){return SCREENS.home()};
 SCREENS.unavailable=function(){
@@ -2935,13 +2943,13 @@ SCREENS.settings=function(){
  '<button class="row card srow sm"'+A('stepfree')+'><span class="tx"><div class="t">'+L('Step-free routes only','Nur stufenfreie Wege')+'</div><div class="s">'+L('Routes avoid stairs and steep ramps','Wege meiden Treppen und steile Rampen')+'</div></span><span class="tg'+(S.stepfree?' on':'')+'"></span></button>'+
  sr(L('Share feedback','Feedback geben'),L('Help us improve your experience','Hilf uns, besser zu werden'),sel('go','feedback'))+'</div>')+actions(btn(L('Reset to default','Zurücksetzen'),'secondary','reset','','reset')+btn(L('Done','Fertig'),'primary','back','','check')))};
 SCREENS.find=function(){
- var order=['community','library','service','cube'],r=order.map(function(i){return ALL[i]});
+ var order=['service','creative','cube','community'],r=order.map(function(i){return ALL[i]});
  return shell(content('<h2>'+L('Find a room','Raum finden')+'</h2>'+r.map(function(p){return rowBtn(p.ic||'pin',nm(p),lvTxt(p)+' · '+p.min+' min',p.min+' min','dest',p.id)}).join('')))};
 SCREENS.dest=function(){
  var d=S.dest,o=isOpen(d);
  return shell(content('<div class="titlerow"><h2>'+esc(nm(d))+'</h2>'+(o===null?'':'<div class="open'+(o?'':' no')+'">'+(o?L('OPEN NOW','JETZT GEÖFFNET'):L('CLOSED NOW','JETZT GESCHLOSSEN'))+'</div>')+'</div>'+
  '<div class="chips">'+(d.shed?chip(d.shed,0,'noop'):'')+chip((S.lang==='de'?'Ebene ':'Level ')+(d.lvlTxt||d.lvl),0,'noop')+chip(minsFor(d,S.stepfree?'stepfree':'fast')+' min',0,'noop')+'</div>'+
- (PHOTOS[d.id]?'<div class="photo has-img" style="--img:url('+PHOTOS[d.id]+')"></div>':'<div class="photo">'+ic('map')+'<span>'+L('Photo of the '+esc(nm(d).toLowerCase())+' entrance','Foto vom Eingang: '+esc(nm(d)))+'</span></div>')+
+ ((PHOTOS[d.id]||ARRIVAL[d.id])?'<div class="photo has-img" style="--img:url('+(PHOTOS[d.id]||ARRIVAL[d.id])+')"></div>':'<div class="photo">'+ic('map')+'<span>'+L('Photo of the '+esc(nm(d).toLowerCase())+' entrance','Foto vom Eingang: '+esc(nm(d)))+'</span></div>')+
  info(L('Opening hours','Öffnungszeiten'),d.hrs?d.hrs[S.lang==='de'?1:0]:(d.hrsTxt?d.hrsTxt[S.lang==='de'?1:0]:L('[hours to be confirmed]','[Zeiten noch zu bestätigen]')))+
  (d.find?info(L('What you’ll find','Was du findest'),d.find[S.lang==='de'?1:0]):''))+
  actions(btn(L('Show route','Route zeigen'),'primary','route')+btn(L('Send to my phone','Aufs Handy senden'),'secondary','go','qr'),'stack'))};
@@ -2955,10 +2963,10 @@ function routeArrows(pk){
  var ch='<path d="M6 54 L50 10 L94 54 L94 76 L50 32 L6 76 Z" fill="#fff" stroke="#D54407" stroke-width="6" stroke-linejoin="round"/>';
  return '<div class="rarr" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%) perspective(520px) rotateX(58deg) rotateZ('+p[2]+'deg)"><svg viewBox="0 0 100 190"><g class="ca c0"><g>'+ch+'</g></g><g class="ca c1"><g transform="translate(0,48)">'+ch+'</g></g><g class="ca c2"><g transform="translate(0,96)">'+ch+'</g></g></svg></div>'}
 SCREENS.route=function(){
- var d=S.dest,mode=S.stepfree?'stepfree':'fast',st=stepsFor(d,mode,S.lang),n=st.length,i=Math.min(S.step,n-1),mins=minsFor(d,mode),left=Math.max(0,Math.round(mins*(n-1-i)/(n-1))),o=isOpen(d);
+ var d=S.dest,mode=S.stepfree?'stepfree':'fast',st=stepsFor(d,mode,S.lang,true),n=st.length,i=Math.min(S.step,n-1),mins=minsFor(d,mode),left=Math.max(0,Math.round(mins*(n-1-i)/(n-1))),o=isOpen(d);
  return shell(content('<div class="titlerow"><h2 style="font-size:48px">'+esc(nm(d))+'</h2>'+(d.lvl>1?'<div class="lvl2">'+L('Ground floor → Level '+(d.lvlTxt||d.lvl),'Erdgeschoss → Ebene '+(d.lvlTxt||d.lvl))+'</div>':(o===null?'':'<div class="open'+(o?'':' no')+'">'+(o?L('OPEN NOW','JETZT GEÖFFNET'):L('CLOSED NOW','JETZT GESCHLOSSEN'))+'</div>'))+'</div>'+
  '<div class="chips">'+(d.shed?chip(d.shed,0,'noop','sm'):'')+chip((S.lang==='de'?'Ebene ':'Level ')+(d.lvlTxt||d.lvl),0,'noop','sm')+chip(mins+' min',0,'noop','sm')+(S.stepfree?chip(L('Step-free','Stufenfrei'),1,'noop','sm'):'')+'</div>'+
- '<div class="mapcard photoc" style="background-image:url('+phPhoto(st[i].k,d)+')"><b class="nbadge">'+(i+1)+'</b>'+routeLayer(routePhotoKey(st[i].k,d))+routeArrows(routePhotoKey(st[i].k,d))+'</div>'+
+ '<div class="mapcard photoc" style="background-image:url('+stPhoto(st[i],d)+')"><b class="nbadge">'+(i+1)+'</b>'+stOver(st[i],d)+'</div>'+
  '<div class="stepcard card"><div><div class="l">'+L('Step','Schritt')+' '+(i+1)+'</div><div class="v">'+esc(st[i].t)+'</div></div>'+ic(st[i].k)+'</div>'+
  '<div><div class="prog">'+st.map(function(_,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div><div class="proginfo"><b>'+L('Step '+(i+1)+' of '+n,'Schritt '+(i+1)+' von '+n)+'</b><span>'+(left?L('About '+left+' min left','Noch ca. '+left+' Min.'):L('You’re here','Du bist da'))+'</span></div></div>'+
  '<div class="arrows"><button class="ibtn'+(i===0?' off':'')+'"'+A('step','-1')+' aria-label="Previous">'+ic('back')+'</button><button class="ibtn'+(i===n-1?' off':'')+'"'+A('step','1')+' aria-label="Next">'+ic('chev')+'</button></div>')+
@@ -3052,7 +3060,7 @@ var ACT={
  noop:function(){},
  dest:function(v){var d=ALL[v];if(!d)return;S.dest=d;go('dest')},
  route:function(){go('route')},
- step:function(v){var n=stepsFor(S.dest,S.stepfree?'stepfree':'fast',S.lang).length;S.step=Math.max(0,Math.min(n-1,S.step+(+v)));bump();render()},
+ step:function(v){var n=stepsFor(S.dest,S.stepfree?'stepfree':'fast',S.lang,true).length;S.step=Math.max(0,Math.min(n-1,S.step+(+v)));bump();render()},
  lang:function(v){var l=LANGS.filter(function(x){return x[0]===v})[0];S.langName=l[0];S.lc=l[1];S.lang=l[2];bump();render()},
  zoom:function(v){S.zoom=parseFloat(v);bump();render()},
  stepfree:function(){S.stepfree=!S.stepfree;bump();render()},
@@ -3120,7 +3128,9 @@ function syncPhoneAuto(){
 /* ================= PHONE ================= */
 var phone=$('#phone');
 function phoneTop(){return '<div class="top"><div class="lg">'+LOGO+'</div><button class="lang"'+A('plang')+'>'+PL('DE','EN')+'</button></div>'}
-function phPhoto(k,d){var pk=routePhotoKey(k,d);return {service:PHOTOS.service,lift:PHOTOS.lift,hall:PHOTOS.hall}[pk]||PHOTOS[pk]||PHOTOS.hall}
+function stPhoto(s,d){return s.ph||phPhoto(s.k,d)}
+function stOver(s,d){return s.ph?'':routeLayer(routePhotoKey(s.k,d))+routeArrows(routePhotoKey(s.k,d))}
+function phPhoto(k,d){if(k==='door'&&d&&ARRIVAL[d.id])return ARRIVAL[d.id];var pk=routePhotoKey(k,d);return {service:PHOTOS.service,lift:PHOTOS.lift,hall:PHOTOS.hall}[pk]||PHOTOS[pk]||PHOTOS.hall}
 function renderPhone(){
  if(!P.dest)P.dest=ALL.library;
  var d=P.dest,html;
@@ -3132,7 +3142,7 @@ function renderPhone(){
   '</div><div class="foot"><button class="pb p"'+A('pgo')+'>'+PL('Let’s go','Los geht’s')+'</button></div></div>';
  } else if(P.s==='steps'){
   var st=stepsFor(d,P.mode,P.lang);if(P.rev)st=st.slice().reverse();var n=st.length,i=Math.min(P.i,n-1);
-  html='<div class="ph2"><div class="phero"><div class="pimg" style="background-image:url('+phPhoto(st[i].k,d)+')">'+routeLayer(routePhotoKey(st[i].k,d))+routeArrows(routePhotoKey(st[i].k,d))+'</div><div class="pstepcard"><span class="ci">'+ic(st[i].k)+'</span><div><small>'+PL('Step '+(i+1)+' of '+n,'Schritt '+(i+1)+' von '+n)+'</small><b>'+esc(st[i].t)+'</b></div></div><button class="pback2"'+A('pback')+' aria-label="Back to preview">'+ic('arrow','flip')+'</button></div>'+
+  html='<div class="ph2"><div class="phero"><div class="pimg" style="background-image:url('+stPhoto(st[i],d)+')">'+stOver(st[i],d)+'</div><div class="pstepcard"><span class="ci">'+ic(st[i].k)+'</span><div><small>'+PL('Step '+(i+1)+' of '+n,'Schritt '+(i+1)+' von '+n)+'</small><b>'+esc(st[i].t)+'</b></div></div><button class="pback2"'+A('pback')+' aria-label="Back to preview">'+ic('arrow','flip')+'</button></div>'+
   '<div class="sheet low"><div class="pm"><b>'+minsFor(d,P.mode)+PL(' min',' Min.')+'</b> · '+PL('Building B','Gebäude B')+' · '+PL('Level ','Ebene ')+d.lvl+'</div><div class="pbar">'+st.map(function(_,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div>'+
   (i===n-1?'<button class="pb p"'+A('parrive')+'>'+PL('I’m here','Ich bin da')+'</button>':'<button class="pb p"'+A('pnext')+'>'+PL('Next','Weiter')+' '+ic('arrow')+'</button>')+'</div></div>';
  } else if(P.s==='preview'){
