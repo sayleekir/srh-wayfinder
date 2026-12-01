@@ -361,7 +361,7 @@ h3.q{font-size:32px;font-weight:700;margin:0}
 .dialog{width:860px}.dialog .big{font-size:120px}.dialog h2{font-size:44px;text-align:center}.dialog p{text-align:center;font-size:30px}
 .dialog .bs.stk{flex-direction:column}.dialog .bs.stk .btn{flex:none;height:96px;width:100%}
 .qsub{margin:0;font-size:26px;color:#575756}
-.qrbox{border-radius:24px}.qrbox .q{width:380px;height:380px}
+.qrbox{border-radius:24px}.qrbox .q{width:380px;height:380px}.qrbox{padding:34px}.qpair{margin:30px 0 20px}.qpair{display:flex;align-items:center;justify-content:space-between;gap:10px}.qarr{color:#D54407;display:flex}.qarr svg{width:72px;height:72px}.qphone{width:300px;border:9px solid #0D2230;border-radius:40px;background:#fff;overflow:hidden;flex:none}.qph{height:300px;background:#9aa0a3 center/cover}.qpb{padding:16px 16px 20px}.qpn{font-size:32px;font-weight:800;color:#D54407}.qpm{font-size:21px;font-weight:600;color:#2E7D4F;margin-top:4px}.qpbtn{margin-top:14px;height:52px;border-radius:13px;background:#D54407;color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center}.qpp{display:flex;gap:6px;margin-top:14px}.qpp i{flex:1;height:7px;border-radius:4px;background:#DDDAD8}.qpp i.on{background:#D54407}.qrow2{display:flex;align-items:center;gap:24px;padding:30px 34px;margin-top:6px;font-size:34px;font-weight:700}.qrow2 svg{width:54px;height:54px;color:#D54407;flex:none}h2 .or{color:#D54407}
 .nstep2{display:flex;gap:22px;align-items:flex-start;padding:20px 26px;border:2px solid var(--bd)}
 .nstep2 i{width:44px;height:44px;border-radius:50%;background:var(--p);color:#fff;font-style:normal;font-weight:700;font-size:26px;display:grid;place-items:center;flex:none;margin-top:4px}
 .nstep2 .tt{font-size:32px;font-weight:700;color:var(--p)}
@@ -2974,10 +2974,13 @@ SCREENS.route=function(){
  '<div class="arrows"><button class="ibtn'+(i===0?' off':'')+'"'+A('step','-1')+' aria-label="Previous">'+ic('back')+'</button><button class="ibtn'+(i===n-1?' off':'')+'"'+A('step','1')+' aria-label="Next">'+ic('chev')+'</button></div>')+
  actions(btn(L('Scan for directions','Für Wegbeschreibung scannen'),'primary','go','qr',autoIcon('Send to my phone'))+btn(L('Done','Fertig'),'secondary','go','feedback')))};
 SCREENS.qr=function(){
- var d=S.dest,url=phoneUrl();
- function ns(n,t,tag,ti,meta,mi){return '<div class="nstep2 card"><i>'+n+'</i><div><div class="tt">'+t+'</div><div class="tg2"><span class="tag">'+ic(ti)+tag+'</span><span class="mt">'+ic(mi)+meta+'</span></div></div></div>'}
- return shell(content('<h2>'+L('Take it with you','Nimm es mit')+'</h2><p class="qsub">'+esc(nm(d))+' · '+(S.lang==='de'?'Ebene ':'Level ')+(d.lvlTxt||d.lvl)+' · '+minsFor(d,S.stepfree?'stepfree':'fast')+' min</p><div class="qrbox"><div class="q">'+qrSvg(url)+'</div><div class="cap" style="font-size:26px">'+L('Scan to open your route to the '+esc(nm(d)),'Scannen, um die Route zu „'+esc(nm(d))+'“ zu öffnen')+'</div></div>'+
- ns(1,L('Open your camera','Kamera öffnen'),L('Camera app','Kamera-App'),'phone',L('On your phone','Auf deinem Handy'),'phone')+ns(2,L('Scan the QR code','QR-Code scannen'),L('Hold steady','Ruhig halten'),'search',L('2 seconds','2 Sekunden'),'clock')+ns(3,L('Follow the route','Route folgen'),L('Step by step','Schritt für Schritt'),'arrow',minsFor(d,S.stepfree?'stepfree':'fast')+' '+L('min walk','Min. Fußweg'),'pin')+
+ var d=S.dest,url=phoneUrl(),mn=minsFor(d,S.stepfree?'stepfree':'fast'),lv=(S.lang==='de'?'Ebene ':'Level ')+(d.lvlTxt||d.lvl),ph=(TILEIMG[d.id]||ARRIVAL[d.id]||'');
+ function row(i,t){return '<div class="qrow2 card">'+ic(i)+'<span>'+t+'</span></div>'}
+ return shell(content('<h2>'+L('Continue on <span class="or">your phone</span>','Weiter auf <span class="or">deinem Handy</span>')+'</h2><p class="qsub">'+L('Scan the code to carry the step-by-step route with you.','Scanne den Code und nimm die Route Schritt für Schritt mit.')+'</p>'+
+ '<div class="qpair"><div class="qrbox"><div class="q">'+qrSvg(url)+'</div><div class="cap" style="font-size:26px;color:#D54407;font-weight:700">'+L('Scan with your camera','Mit der Kamera scannen')+'</div></div>'+
+ '<div class="qarr">'+ic('arrow')+'</div>'+
+ '<div class="qphone"><div class="qph" style="background-image:url('+ph+')"></div><div class="qpb"><div class="qpn">'+esc(nm(d))+'</div><div class="qpm">'+mn+' min · '+lv+'</div><div class="qpbtn">'+L('Start route','Route starten')+'</div><div class="qpp"><i class="on"></i><i></i><i></i></div></div></div></div>'+
+ row('phone',L('Open your camera and scan the code','Kamera öffnen und Code scannen'))+row('pin',L('Follow the photos, step by step','Den Fotos Schritt für Schritt folgen'))+
  '<div class="cap">'+L('No personal data is stored on the kiosk.','Auf dem Terminal werden keine persönlichen Daten gespeichert.')+'</div>')+actions(btn(L('Show it on screen','Auf dem Bildschirm zeigen'),'secondary','route','','map')+btn(L('Done','Fertig'),'primary','go','feedback','check')))};
 SCREENS.facilities=function(){
  var pg=S.facPg?1:0,list=FACS.slice(pg*9,pg*9+9);
