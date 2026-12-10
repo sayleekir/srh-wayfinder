@@ -2938,7 +2938,7 @@ SCREENS.idle=function(){
  '<button class="tstart"'+A('go','home')+'>'+L('Touch to start','Zum Starten tippen')+ic('arrow')+'</button>'+
  ftr(false)+'</div>'};
 SCREENS.home=function(){
- var order=['library','service','creative','community'],r=order.map(function(i){return ALL[i]});
+ var order=['library','service','cube','community'],r=order.map(function(i){return ALL[i]});
  return shell(content('<h2>'+L('Where would you like to go?','Wohin möchten Sie gehen?')+'</h2>'+'<div class="tiles two">'+r.map(function(p){return tile(p.ic||'pin',nm(p),0,'dest',p.id)}).join('')+'</div>'),{nohome:true})};
 SCREENS.warn=function(){return SCREENS.home()};
 SCREENS.unavailable=function(){
@@ -2963,7 +2963,7 @@ SCREENS.settings=function(){
  '<button class="row card srow sm"'+A('stepfree')+'><span class="tx"><div class="t">'+L('Step-free routes only','Nur stufenfreie Wege')+'</div><div class="s">'+L('Routes avoid stairs and steep ramps','Wege meiden Treppen und steile Rampen')+'</div></span><span class="tg'+(S.stepfree?' on':'')+'"></span></button>'+
  sr(L('Share feedback','Feedback geben'),L('Help us improve your experience','Hilf uns, besser zu werden'),sel('go','feedback'))+'</div>')+actions(btn(L('Reset to default','Zurücksetzen'),'secondary','reset','','reset')+btn(L('Done','Fertig'),'primary','back','','check')))};
 SCREENS.find=function(){
- var order=['library','service','creative','community'],r=order.map(function(i){return ALL[i]});
+ var order=['library','service','cube','community'],r=order.map(function(i){return ALL[i]});
  return shell(content('<h2>'+L('Where would you like to go?','Wohin möchten Sie gehen?')+'</h2>'+'<div class="tiles two">'+r.map(function(p){return tile(p.ic||'pin',nm(p),0,'dest',p.id)}).join('')+'</div>'))};
 SCREENS.dest=function(){
  var d=S.dest,o=isOpen(d);
