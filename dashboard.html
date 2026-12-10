@@ -133,7 +133,7 @@ dash.calc('bylang',{inputs:['sessions'],fn:(s)=>Object.entries(grp(s.filter(x=>x
 dash.calc('ratings',{inputs:['sessions'],fn:(s)=>{const f=k=>r1(avg(s.map(x=>num(x[k])).filter(v=>v!=null)));
  return [{metric:'Kiosk visit (helpful)',value:f('satisfaction')},{metric:'Route (how easy)',value:f('ease')}].filter(r=>r.value!=null);}});
 
-const T=[['arrival','Arrival rate','%','≥ 95%',v=>v>=95],['handover','QR handover rate','%','≥ 95%',v=>v>=95],['search','Search success (first try)','%','≥ 95%',v=>v>=95],['abandon','Abandonment rate','%','≤ 5%',v=>v<=5],
+const T=[['arrival','Arrival rate','%','≥ 95%',v=>v>=95],['handover','QR handover rate','%','≥ 95%',v=>v>=95],['abandon','Abandonment rate','%','≤ 5%',v=>v<=5],
  ['interaction','Kiosk time (median)',' s','≤ 30 s',v=>v<=30],['backtrack','Backtracking per session','','≤ 1',v=>v<=1],['travel','Travel time vs expected','%','≤ 120%',v=>v<=120],['satisfaction','Kiosk rating (1–5)','','≥ 4',v=>v>=4],['ease','Route ease (1–5)','','≥ 4',v=>v>=4]];
 const ready=(id)=>{const d=dash.data(id);return d.data&&d.data.length?d.data:null};
 const el_=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
