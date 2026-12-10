@@ -3192,9 +3192,12 @@ phone.addEventListener('click',function(e){
  else if(a==='pmode')P.mode=v;else if(a==='pgo'){P.s='preview';P.i=0;P.rev=false}else if(a==='pstart'){P.s='steps';P.i=0}else if(a==='pback'){P.s='preview'}else if(a==='pbt'){P.rev=!P.rev}
  else if(a==='pnext')P.i++;else if(a==='pprev')P.i=Math.max(0,P.i-1);else if(a==='parrive')P.s='arrived';
  else if(a==='prate')P.rate=+v;else if(a==='prestart'){P.s='preview';P.i=0;P.rate=null}else if(a==='pclose'){}
- renderPhone();
+ renderPhone();saveRoute();
 });
 
+var RKEY='srh_route';
+function saveRoute(){if(MODE!=='phone'||!P.dest)return;try{localStorage.setItem(RKEY,JSON.stringify({d:P.dest.id,s:P.s,i:P.i,m:P.mode,l:P.lang,r:!!P.rev,t:Date.now()}))}catch(e){}}
+function restoreRoute(){if(MODE!=='phone'||!P.dest)return;try{var o=JSON.parse(localStorage.getItem(RKEY)||'null');if(o&&o.d===P.dest.id&&Date.now()-o.t<7200000&&(o.s==='steps'||o.s==='arrived')){P.s=o.s;P.i=o.i|0;P.mode=o.m||P.mode;P.lang=o.l||P.lang;P.rev=!!o.r}}catch(e){}}
 /* ---------- layout ---------- */
 var MODE='kiosk';
 function parseHash(){
@@ -3219,7 +3222,7 @@ function layout(){
 window.addEventListener('resize',layout);
 window.addEventListener('hashchange',function(){MODE=parseHash();layout();renderPhone()});
 MODE=parseHash();
-if(MODE==='phone'){document.body.classList.add('phone-mode');if(!P.dest)P.dest=ALL.library;S.phoneOpen=true;$('#pwrap').hidden=false;renderPhone()}
+if(MODE==='phone'){document.body.classList.add('phone-mode');if(!P.dest)P.dest=ALL.library;S.phoneOpen=true;$('#pwrap').hidden=false;restoreRoute();renderPhone()}
 else{render();layout()}
 window.__SRH={S:S,P:P,go:go,render:render,ACT:ACT};
 })();
