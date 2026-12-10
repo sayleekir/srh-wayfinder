@@ -3086,7 +3086,13 @@ function render(keepScroll){
 function go(k,o){
  if(k!==S.k&&k!=='idle'&&S.k!=='idle')S.hist.push(S.k);
  if(k==='idle'){S.hist=[];S.q='';S.rate=null;S.comment='';S.fac=null;S.step=0;S.lang='en';S.lc='en';S.langName='English';S.stepfree=S.stepfree;S.left=60}
+ var wasIdle=(S.k==='idle');
  S.k=k;S.warn=false;S.modal=null;if(k==='route')S.step=0;if(k==='thanks'){S.cd=5;setTimeout(playDing,450)}
+ if(MODE==='kiosk'){
+  if(k==='idle'){LOGSID=null}
+  else{
+   if(wasIdle){LOGSID=null;LOG('kiosk_idle_wake')}
+   if(k==='route')LOG('route_shown');else if(k==='qr')LOG('qr_generated');else if(k==='thanks')LOG('thanks_shown')}}
  bump();render();syncPhoneAuto();
 }
 function bump(){S.left=60}
@@ -3096,10 +3102,10 @@ var ACT={
  go:function(v){go(v)},
  back:function(){var p=S.hist.pop();S.k=p||'home';S.warn=false;S.modal=null;bump();render()},
  noop:function(){},
- dest:function(v){var d=ALL[v];if(!d)return;S.dest=d;go('dest')},
+ dest:function(v){var d=ALL[v];if(!d)return;S.dest=d;LOG('destination_selected');go('dest')},
  route:function(){go('route')},
  step:function(v){var n=stepsFor(S.dest,S.stepfree?'stepfree':'fast',S.lang,true).length;S.step=Math.max(0,Math.min(n-1,S.step+(+v)));bump();render()},
- lang:function(v){var l=LANGS.filter(function(x){return x[0]===v})[0];S.langName=l[0];S.lc=l[1];S.lang=l[2];bump();render()},
+ lang:function(v){var l=LANGS.filter(function(x){return x[0]===v})[0];S.langName=l[0];S.lc=l[1];S.lang=l[2];LOG('language_selected');bump();render()},
  zoom:function(v){S.zoom=parseFloat(v);bump();render()},
  stepfree:function(){S.stepfree=!S.stepfree;bump();render()},
  reset:function(){S.zoom=1;S.stepfree=false;bump();render()},
@@ -3111,7 +3117,7 @@ var ACT={
  evGo:function(v){S.dest=ALL.community;go(v)},
  hubsel:function(v){S.hub=v;bump();render()},
  rate:function(v){S.rate=+v;bump();render()},
- sendfb:function(){go('thanks')},
+ sendfb:function(){LOG('feedback_submitted',{rating:S.rate});go('thanks')},
  stay:function(){S.warn=false;bump();render()},
  closemodal:function(){S.modal=null;bump();render()},
  modal:function(v){
@@ -3181,12 +3187,12 @@ function renderPhone(){
  } else if(P.s==='steps'){
   var st=stepsFor(d,P.mode,P.lang);if(P.rev)st=st.slice().reverse();var n=st.length,i=Math.min(P.i,n-1);
   html='<div class="ph2"><div class="phero"><div class="pimg" style="background-image:url('+stPhoto(st[i],d)+')">'+stOver(st[i],d)+'</div><div class="pstepcard"><span class="ci">'+ic(st[i].k)+'</span><div><small>'+PL('Step '+(i+1)+' of '+n,'Schritt '+(i+1)+' von '+n)+'</small><b>'+esc(st[i].t)+'</b></div></div><button class="pback2"'+A('pback')+' aria-label="Back to preview">'+ic('arrow','flip')+'</button></div>'+
-  '<div class="sheet low"><div class="pm"><b>'+minsFor(d,P.mode)+PL(' min',' Min.')+'</b> · '+PL('Building B','Gebäude B')+' · '+PL('Level ','Ebene ')+d.lvl+'</div><div class="pbar">'+st.map(function(_,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div>'+
-  (i===n-1?'<button class="pb p"'+A('parrive')+'>'+PL('I’m here','Ich bin da')+'</button>':'<button class="pb p"'+A('pnext')+'>'+PL('Next','Weiter')+' '+ic('arrow')+'</button>')+'</div></div>';
+  '<div class="sheet low"><div class="pm"><b>'+minsFor(d,P.mode)+PL(' min',' Min.')+'</b> · '+pmeta(d)+'</div><div class="pbar">'+st.map(function(_,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div>'+
+  (i===n-1?'<button class="pb p"'+A('parrive')+'>'+PL('I’ve arrived','Ich bin angekommen')+'</button>':'<button class="pb p"'+A('pnext')+'>'+PL('Next','Weiter')+' '+ic('arrow')+'</button>')+'</div></div>';
  } else if(P.s==='preview'){
   var pst=stepsFor(d,P.mode,P.lang);if(P.rev)pst=pst.slice().reverse();var o2=isOpen(d);
   html='<div class="ph2"><div class="phero short" style="background-image:url('+phPhoto('door',d)+');background-size:cover;background-position:center"><button class="pback2"'+A('pclose')+' aria-label="Back">'+ic('arrow','flip')+'</button></div>'+
-  '<div class="sheet"><i class="grab"></i><h1 class="pt">'+esc(nm(d,P.lang))+'</h1><div class="pm"><b>'+minsFor(d,P.mode)+PL(' min',' Min.')+'</b> · '+PL('Building B','Gebäude B')+' · '+PL('Level ','Ebene ')+d.lvl+'</div>'+(o2===null?'':'<div class="po'+(o2?'':' no')+'"><i></i>'+(o2?PL('Open now','Jetzt geöffnet'):PL('Closed now','Jetzt geschlossen'))+'</div>')+
+  '<div class="sheet"><i class="grab"></i><h1 class="pt">'+esc(nm(d,P.lang))+'</h1><div class="pm"><b>'+minsFor(d,P.mode)+PL(' min',' Min.')+'</b> · '+pmeta(d)+'</div>'+(o2===null?'':'<div class="po'+(o2?'':' no')+'"><i></i>'+(o2?PL('Open now','Jetzt geöffnet'):PL('Closed now','Jetzt geschlossen'))+'</div>')+
   '<div class="prow"><button class="pb s"'+A('pbt')+'>'+ic('reset')+PL('Backtrack','Rückweg')+'</button><button class="pb p"'+A('pstart')+'>'+PL('Start route','Route starten')+'</button></div>'+
   '<ol class="plist">'+pst.map(function(s,j){return '<li><i>'+(j+1)+'</i><span>'+esc(s.t)+'</span></li>'}).join('')+'</ol></div></div>';
  } else if(P.s==='arrived'){
@@ -3197,9 +3203,9 @@ function renderPhone(){
 phone.addEventListener('click',function(e){
  var el=e.target.closest('[data-a]');if(!el)return;var a=el.getAttribute('data-a'),v=el.getAttribute('data-v');
  if(a==='plang')P.lang=P.lang==='de'?'en':'de';
- else if(a==='pmode')P.mode=v;else if(a==='pgo'){P.s='preview';P.i=0;P.rev=false}else if(a==='pstart'){P.s='steps';P.i=0}else if(a==='pback'){P.s='preview'}else if(a==='pbt'){P.rev=!P.rev}
- else if(a==='pnext')P.i++;else if(a==='pprev')P.i=Math.max(0,P.i-1);else if(a==='parrive')P.s='arrived';
- else if(a==='prate')P.rate=+v;else if(a==='prestart'){P.s='preview';P.i=0;P.rate=null}else if(a==='pclose'){}
+ else if(a==='pmode')P.mode=v;else if(a==='pgo'){P.s='preview';P.i=0;P.rev=false}else if(a==='pstart'){P.s='steps';P.i=0;LOG('route_started');LOG('step_viewed',{step_id:1})}else if(a==='pback'){P.s='preview'}else if(a==='pbt'){P.rev=!P.rev}
+ else if(a==='pnext'){LOG('step_completed',{step_id:P.i+1});P.i++;LOG('step_viewed',{step_id:P.i+1})}else if(a==='pprev'){if(P.i>0){LOG('step_back',{step_id:P.i+1});P.i--;LOG('step_viewed',{step_id:P.i+1})}}else if(a==='parrive'){LOG('step_completed',{step_id:P.i+1});LOG('arrival_confirmed');P.s='arrived'}
+ else if(a==='prate'){P.rate=+v;LOG('route_rated',{rating:P.rate})}else if(a==='prestart'){P.s='preview';P.i=0;P.rate=null}else if(a==='pclose'){}
  renderPhone();saveRoute();
 });
 
@@ -3211,7 +3217,7 @@ phone.addEventListener('click',function(e){
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)return dx<0?1:-1;
   if(moved<12&&dt<600){var r=el.getBoundingClientRect();return (x-r.left)<r.width/2?-1:1}
   return 0}
- function phoneGo(d){var steps=stepsFor(P.dest,P.mode,P.lang);var n=steps.length;var i=Math.max(0,Math.min(n-1,P.i+d));if(i!==P.i){P.i=i;renderPhone();saveRoute()}}
+ function phoneGo(d){var steps=stepsFor(P.dest,P.mode,P.lang);var n=steps.length;var i=Math.max(0,Math.min(n-1,P.i+d));if(i!==P.i){if(d>0)LOG('step_completed',{step_id:P.i+1});else LOG('step_back',{step_id:P.i+1});P.i=i;LOG('step_viewed',{step_id:P.i+1});renderPhone();saveRoute()}}
  function kioskGo(d){var b=stage.querySelectorAll('.arrows .ibtn');var t=b[d<0?0:1];if(t&&!t.classList.contains('off'))t.click()}
  document.addEventListener('pointerdown',function(e){
   var el=e.target.closest&&e.target.closest('.mapcard.photoc,.ph2 .pimg');
@@ -3227,6 +3233,24 @@ phone.addEventListener('click',function(e){
 var _ac=null;
 function playDing(){try{if(S.k!=='thanks'||S.mute)return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;_ac=_ac||new AC();if(_ac.state==='suspended')_ac.resume();var t=_ac.currentTime;
  [[523.25,0],[659.25,.11],[783.99,.22],[1046.5,.36]].forEach(function(n){var o=_ac.createOscillator(),g=_ac.createGain();o.type='sine';o.frequency.value=n[0];g.gain.setValueAtTime(0,t+n[1]);g.gain.linearRampToValueAtTime(.22,t+n[1]+.02);g.gain.exponentialRampToValueAtTime(.001,t+n[1]+.9);o.connect(g);g.connect(_ac.destination);o.start(t+n[1]);o.stop(t+n[1]+1)})}catch(e){}}
+/* ---------- analytics: events go to /api/event (see src/worker.js) ---------- */
+var VERSION='proto-1';
+function pmeta(d){return (d.shed?d.shed+' · ':'')+PL('Level ','Ebene ')+(d.lvlTxt||d.lvl)}
+function uid(){try{return crypto.randomUUID()}catch(e){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,12)}}
+var LOGSID=null;
+function logOn(){return /^https?:$/.test(location.protocol)&&!/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)&&!/claude\.(ai|com)$|claudeusercontent/.test(location.hostname)}
+function phoneSid(){try{var o=JSON.parse(localStorage.getItem('srh_psid')||'null');if(o&&o.d===P.dest.id&&Date.now()-o.t<7200000)return o.id;var id=uid();localStorage.setItem('srh_psid',JSON.stringify({id:id,d:P.dest.id,t:Date.now()}));return id}catch(e){return uid()}}
+function LOG(ev,x){try{
+ if(!logOn())return;
+ if(MODE==='kiosk'&&{qr_opened:1,route_started:1,step_viewed:1,step_completed:1,step_back:1,arrival_confirmed:1,route_rated:1}[ev])return;
+ var ph=MODE==='phone',o={event:ev,version:VERSION,kiosk_id:1,device:ph?'phone':'kiosk'};
+ if(ph){if(!P.dest)return;o.session_id=phoneSid();o.destination=P.dest.id;o.language=P.lang;o.route_id=P.dest.id+'-'+P.mode;o.total_steps=stepsFor(P.dest,P.mode,P.lang).length;o.expected_ms=minsFor(P.dest,P.mode)*60000}
+ else{if(!LOGSID)LOGSID=uid();o.session_id=LOGSID;o.language=S.lang;if(S.dest)o.destination=S.dest.id}
+ if(x)for(var k in x)o[k]=x[k];
+ var b=JSON.stringify(o);
+ if(navigator.sendBeacon&&navigator.sendBeacon('/api/event',new Blob([b],{type:'application/json'})))return;
+ fetch('/api/event',{method:'POST',headers:{'content-type':'application/json'},body:b,keepalive:true}).catch(function(){});
+}catch(e){}}
 var RKEY='srh_route';
 function saveRoute(){if(MODE!=='phone'||!P.dest)return;try{localStorage.setItem(RKEY,JSON.stringify({d:P.dest.id,s:P.s,i:P.i,m:P.mode,l:P.lang,r:!!P.rev,t:Date.now()}))}catch(e){}}
 function restoreRoute(){if(MODE!=='phone'||!P.dest)return;try{var o=JSON.parse(localStorage.getItem(RKEY)||'null');if(o&&o.d===P.dest.id&&Date.now()-o.t<7200000&&(o.s==='steps'||o.s==='arrived')){P.s=o.s;P.i=o.i|0;P.mode=o.m||P.mode;P.lang=o.l||P.lang;P.rev=!!o.r}}catch(e){}}
@@ -3254,7 +3278,7 @@ function layout(){
 window.addEventListener('resize',layout);
 window.addEventListener('hashchange',function(){MODE=parseHash();layout();renderPhone()});
 MODE=parseHash();
-if(MODE==='phone'){document.body.classList.add('phone-mode');if(!P.dest)P.dest=ALL.library;S.phoneOpen=true;$('#pwrap').hidden=false;restoreRoute();renderPhone()}
+if(MODE==='phone'){document.body.classList.add('phone-mode');if(!P.dest)P.dest=ALL.library;S.phoneOpen=true;$('#pwrap').hidden=false;restoreRoute();LOG('qr_opened');renderPhone()}
 else{render();layout()}
 window.__SRH={S:S,P:P,go:go,render:render,ACT:ACT};
 })();
