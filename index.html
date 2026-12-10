@@ -410,6 +410,7 @@ h3.q{font-size:32px;font-weight:700;margin:0}
 .mapcard .rarr{position:absolute;width:104px;height:198px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));pointer-events:none}
 .mapcard .rarr svg{width:100%!important;height:100%!important;display:block}
 .mapcard .nbadge{position:absolute;left:24px;top:24px;z-index:2}
+.mapcard.photoc,.ph2 .pimg{touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
 .mapcard.photoc{background-size:cover!important;background-position:center!important;border:0!important}
 .photo-tile.has-img{background-size:cover!important;background-position:center!important}
 .hsub{margin:10px 0 0;font-size:32px;color:#575756;font-weight:400}
@@ -3196,6 +3197,26 @@ phone.addEventListener('click',function(e){
  renderPhone();saveRoute();
 });
 
+
+/* swipe + tap-left/right on route photos (kiosk and phone) */
+(function(){
+ var g=null;
+ function dirOf(el,x,dx,dy,moved,dt){
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)return dx<0?1:-1;
+  if(moved<12&&dt<600){var r=el.getBoundingClientRect();return (x-r.left)<r.width/2?-1:1}
+  return 0}
+ function phoneGo(d){var steps=stepsFor(P.dest,P.mode,P.lang);var n=steps.length;var i=Math.max(0,Math.min(n-1,P.i+d));if(i!==P.i){P.i=i;renderPhone();saveRoute()}}
+ function kioskGo(d){var b=stage.querySelectorAll('.arrows .ibtn');var t=b[d<0?0:1];if(t&&!t.classList.contains('off'))t.click()}
+ document.addEventListener('pointerdown',function(e){
+  var el=e.target.closest&&e.target.closest('.mapcard.photoc,.ph2 .pimg');
+  g=el?{el:el,x:e.clientX,y:e.clientY,t:Date.now(),ph:!!el.closest('#phone')}:null});
+ document.addEventListener('pointerup',function(e){
+  if(!g)return;var q=g;g=null;
+  var dx=e.clientX-q.x,dy=e.clientY-q.y,d=dirOf(q.el,e.clientX,dx,dy,Math.hypot(dx,dy),Date.now()-q.t);
+  if(!d)return;
+  if(q.ph||q.el.closest('.ph2'))phoneGo(d);else kioskGo(d)});
+ document.addEventListener('pointercancel',function(){g=null});
+})();
 var RKEY='srh_route';
 function saveRoute(){if(MODE!=='phone'||!P.dest)return;try{localStorage.setItem(RKEY,JSON.stringify({d:P.dest.id,s:P.s,i:P.i,m:P.mode,l:P.lang,r:!!P.rev,t:Date.now()}))}catch(e){}}
 function restoreRoute(){if(MODE!=='phone'||!P.dest)return;try{var o=JSON.parse(localStorage.getItem(RKEY)||'null');if(o&&o.d===P.dest.id&&Date.now()-o.t<7200000&&(o.s==='steps'||o.s==='arrived')){P.s=o.s;P.i=o.i|0;P.mode=o.m||P.mode;P.lang=o.l||P.lang;P.rev=!!o.r}}catch(e){}}
