@@ -1,0 +1,7 @@
+wrangler.jsonc
+.assetsignore
+src
+node_modules
+package.json
+package-lock.json
+.wrangler

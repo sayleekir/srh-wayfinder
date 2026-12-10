@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>SRH Wayfinder – KPI dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<style>
+html,body{margin:0;background:#fff}
+.kd{--srh:#d54407;--p1:#fde9dc;--p2:#fbcfb5;--p3:#f7a77c;--p4:#ef7a45;--navy:#0b1b2b;--mut:#6b7480;--card:#fafafa;container-type:inline-size;font-family:'IBM Plex Sans','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--navy);background:#fff;max-width:1240px;margin:0 auto;padding:clamp(12px,3vw,32px)}
+.kd *{box-sizing:border-box}
+.kd .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.kd h1{font-weight:700;font-size:clamp(22px,5cqi,30px);margin:0 0 4px;letter-spacing:-.01em}
+.kd .lead{margin:0;color:var(--mut);font-size:15px}
+.kd .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kd .pill{background:var(--srh);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.kd button.gh{background:#fff;border:1.5px solid var(--srh);color:var(--srh);border-radius:10px;padding:7px 12px;font:600 13px inherit;cursor:pointer}
+.kd .g{display:grid;gap:16px;margin-bottom:16px}
+.kd .g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));min-height:130px}
+.kd .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.kd .card{background:var(--card);border-radius:18px;padding:20px;min-width:0}
+.kd .wide{grid-column:span 2}
+@container (max-width:760px){.kd .wide{grid-column:auto}}
+.kd .card h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.kd .sub{margin:0 0 14px;font-size:12.5px;color:var(--mut)}
+.kd .stat{background:var(--card);border-radius:18px;padding:18px 20px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.kd .stat.hi{background:var(--p1)}
+.kd .stat .tl{font-size:14px}
+.kd .stat .row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:14px}
+.kd .tv{font-size:clamp(26px,5cqi,34px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.kd .tv small{font-size:15px;font-weight:600;color:var(--mut);margin-left:2px}
+.kd .tg{text-align:right;font-size:11px;color:var(--mut);line-height:1.35}
+.kd .tg b{display:block;font-size:12px}
+.kd .ok{color:#14803a}.kd .bad{color:#c4361b}.kd .na{color:var(--mut)}
+.kd .chart{min-height:140px;position:relative}
+.kd svg text{font-size:12px;fill:var(--mut)}
+.kd .legend{display:flex;gap:16px;font-size:12px;color:var(--mut);margin-bottom:6px}
+.kd .legend i{display:inline-block;width:14px;height:0;border-top:2px solid var(--srh);vertical-align:middle;margin-right:6px}
+.kd .legend i.d{border-top-style:dashed;border-color:var(--p4)}
+.kd .tip{position:absolute;pointer-events:none;background:#fff;border-radius:10px;box-shadow:0 4px 14px rgba(0,20,38,.15);padding:6px 10px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);z-index:3}
+.kd .tip b{display:block;font-size:14px}
+.kd .pr{margin-bottom:14px}
+.kd .pr .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.kd .pr .t b{font-weight:600;font-variant-numeric:tabular-nums}
+.kd .trk{height:8px;border-radius:4px;background:var(--p2)}
+.kd .trk span{display:block;height:100%;border-radius:4px;background:var(--srh)}
+.kd .lg{display:flex;justify-content:space-between;font-size:14px;padding:7px 0}
+.kd .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:10px}
+.kd .lg b{font-variant-numeric:tabular-nums}
+.kd .boxes{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--p1);border-radius:12px;overflow:hidden;margin-top:12px}
+.kd .boxes div{padding:10px;text-align:center;font-size:12px;color:var(--mut);background:var(--p1)}
+.kd .boxes b{display:block;font-size:16px;color:var(--navy);margin-top:2px}
+.kd .cols{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #eee}
+.kd .col{padding:12px 10px 0;border-right:1px solid #eee;display:flex;flex-direction:column;min-width:0}
+.kd .col:last-child{border-right:0}
+.kd .col .l{font-size:12px;color:var(--mut);min-height:32px}
+.kd .col .n{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
+.kd .col .pc{align-self:flex-start;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:#e6f4ea;color:#14803a}
+.kd .col .pc.neg{background:#fde4e4;color:#c4361b}
+.kd .col .bar{margin-top:auto;border-radius:12px 12px 0 0}
+.kd .stk{display:flex;gap:3px;height:48px;margin-bottom:12px}
+.kd .stk span{border-radius:6px;min-width:6px}
+.kd .note{font-size:12px;color:var(--mut);margin-top:8px}
+.kd .empty{padding:24px;border:1.5px dashed var(--p3);border-radius:18px;background:var(--p1);margin-bottom:16px;display:none}
+.kd .gate{max-width:380px;margin:12vh auto;text-align:center}
+.kd .gate input{width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:12px;font:inherit;margin:12px 0}
+.kd .gate .err{color:#c4361b;font-size:13px;min-height:18px}
+.kd .pb2{background:var(--srh);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:600 15px inherit;cursor:pointer;width:100%}
+@container (max-width:640px){.kd .card{padding:16px}.kd .cols{grid-template-columns:repeat(2,1fr)}.kd .col{border-right:0;border-bottom:1px solid #eee;padding-bottom:12px}.kd .col .bar{display:none}}
+@container (max-width:420px){.kd .g4{grid-template-columns:1fr 1fr;gap:10px}.kd .stat{padding:14px;min-height:0}.kd .stat .row{flex-direction:column;align-items:flex-start}.kd .tg{text-align:left}.kd .cols{grid-template-columns:1fr}}
+</style></head><body>
+<div class="kd">
+<div id="gate" class="gate" hidden>
+ <h1>Dashboard key</h1><p class="lead">Enter the key for this dashboard.</p>
+ <input id="keyin" type="password" autocomplete="current-password" placeholder="Key"><div class="err" id="keyerr"></div>
+ <button class="pb2" id="keygo">Open dashboard</button>
+</div>
+<div id="app" hidden>
+<div class="hd"><div><h1>Kiosk and phone journey</h1><p class="lead"><span data-draw="take">—</span></p></div>
+ <div class="acts"><span class="pill" id="upd">Live data</span><button class="gh" id="refresh">Refresh</button><button class="gh" id="csv">Download CSV</button></div></div>
+<div class="empty" id="empty"><b>No sessions yet.</b> Open the kiosk, pick a destination and tap “Scan for directions”. Events show up here within seconds.</div>
+<div class="g g4" data-draw="tiles"></div>
+<div class="g g3">
+ <div class="card wide"><h3>Sessions per day</h3><p class="sub">Started at the kiosk and arrival confirmed</p>
+  <div class="legend"><span><i></i>Sessions</span><span><i class="d"></i>Arrivals</span></div><div class="chart" data-draw="daily"></div></div>
+ <div class="card"><h3>Arrival target</h3><p class="sub">Share of opened routes that end in arrival</p><div class="chart" data-draw="gauge"></div></div>
+</div>
+<div class="g g3">
+ <div class="card"><h3>Sessions by destination</h3><p class="sub">Where people want to go</p><div class="chart" data-draw="donut"></div></div>
+ <div class="card"><h3>Arrival rate by destination</h3><p class="sub">Target 95% or higher</p><div class="chart" data-draw="dest"></div>
+  <h3 style="margin-top:18px">Arrival rate by language</h3><p class="sub">Target 90% or higher</p><div class="chart" data-draw="lang"></div></div>
+ <div class="card"><h3>How people rated it</h3><p class="sub">Average out of 5. Kiosk rating after the visit, route rating after arrival</p><div class="chart" data-draw="rate"></div></div>
+</div>
+<div class="g g3">
+ <div class="card wide"><h3>Journey funnel</h3><p class="sub">From the kiosk to the destination</p><div class="chart" data-draw="funnel"></div></div>
+ <div class="card"><h3>Where people give up</h3><p class="sub">Last step reached before stopping</p><div class="chart" data-draw="abandon"></div></div>
+</div>
+<p class="note">Counted from kiosk and phone events. A phone session is linked to the kiosk session whose “Scan for directions” tap came just before it, for the same destination. Targets are the project's proposed goals, not validated benchmarks.</p>
+</div></div>
+<script>
+const KEY_STORE='srh_dash_key';
+const dash=(()=>{const calcs={},draws={},cache={};let S=[];
+ return {colors:['#d54407'],calc(id,o){calcs[id]=o},draw(n,f){draws[n]=f},
+  data(id){if(id==='sessions')return{status:'ok',data:S};const c=calcs[id];if(!c)return{status:'missing',data:[]};
+   if(!(id in cache))cache[id]=c.fn(...c.inputs.map(i=>dash.data(i).data));return{status:'ok',data:cache[id]}},
+  run(rows){if(rows)S=rows;Object.keys(cache).forEach(k=>delete cache[k]);
+   Object.keys(draws).forEach(n=>document.querySelectorAll('[data-draw="'+n+'"]').forEach(el=>{try{draws[n](el)}catch(e){console.error(n,e)}}))}};})();
+
+const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const r1=x=>x==null?null:Math.round(x*10)/10;
+const pct=(a,b)=>b?r1(100*a/b):null;
+const grp=(s,key)=>{const g={};s.forEach(x=>(g[x[key]]=g[x[key]]||[]).push(x));return g};
+const DEST={library:'Library',service:'Service Hub',cube:'Cube',community:'Community Space'};
+const named=s=>s.filter(x=>x.destination!=='');
+
+dash.calc('kpis',{inputs:['sessions'],fn:(sessions)=>{
+ const n=sessions.length,shown=sessions.filter(s=>s.qr_shown!=='0'),opened=sessions.filter(s=>s.qr_opened==='1'),arr=sessions.filter(s=>s.arrived==='1');
+ const ratio=arr.map(s=>num(s.navigation_ms)/num(s.expected_ms)).filter(x=>isFinite(x));
+ const col=k=>sessions.map(s=>num(s[k])).filter(x=>x!=null);
+ return [{sessions:n,arrival:pct(arr.length,opened.length),handover:pct(opened.length,shown.length),search:n?pct(sessions.filter(s=>s.search_attempts==='1').length,n):null,
+  abandon:opened.length?pct(opened.length-arr.length,opened.length):null,interaction:r1(med(col('interaction_ms'))/1000),
+  backtrack:r1(avg(opened.map(s=>num(s.backtracking)))),travel:ratio.length?r1(100*avg(ratio)):null,
+  satisfaction:r1(avg(col('satisfaction'))),ease:r1(avg(col('ease')))}];}});
+dash.calc('daily',{inputs:['sessions'],fn:(s)=>Object.entries(grp(s,'date')).sort((a,b)=>a[0]<b[0]?-1:1).map(([d,a])=>({date:d,day:d3.utcFormat('%-d %b')(new Date(d+'T00:00:00Z')),sessions:a.length,arrivals:a.filter(x=>x.arrived==='1').length}))});
+dash.calc('funnel',{inputs:['sessions'],fn:(s)=>{const o=s.filter(x=>x.qr_opened==='1'),n=s.length;
+ const st=[['Started at kiosk',n],['Route opened on phone',o.length],['Reached last step',o.filter(x=>num(x.completed_steps)>0&&num(x.completed_steps)>=num(x.total_steps)).length],['Arrival confirmed',s.filter(x=>x.arrived==='1').length],['Abandoned',o.filter(x=>x.arrived!=='1').length]];
+ return st.map(([stage,count])=>({stage,count,share:pct(count,n)}));}});
+dash.calc('abandon',{inputs:['sessions'],fn:(s)=>{const m={};s.filter(x=>x.abandonment_step!=='').forEach(x=>{const k=+x.abandonment_step;m[k]=(m[k]||0)+1});
+ const tot=Object.values(m).reduce((a,b)=>a+b,0);return Object.keys(m).map(Number).sort((a,b)=>a-b).map(k=>({step:k?'Step '+k:'Before step 1',count:m[k],share:pct(m[k],tot)}));}});
+dash.calc('bydest',{inputs:['sessions'],fn:(s)=>Object.entries(grp(named(s),'destination')).map(([d,a])=>{const o=a.filter(x=>x.qr_opened==='1'),ar=a.filter(x=>x.arrived==='1');
+ return {destination:DEST[d]||d,sessions:a.length,arrival:o.length?pct(ar.length,o.length):0}}).sort((x,y)=>y.sessions-x.sessions)});
+dash.calc('bylang',{inputs:['sessions'],fn:(s)=>Object.entries(grp(s.filter(x=>x.language!==''),'language')).map(([l,a])=>{const o=a.filter(x=>x.qr_opened==='1'),ar=a.filter(x=>x.arrived==='1');
+ return {language:l==='de'?'Deutsch':'English',arrival:o.length?pct(ar.length,o.length):0}})});
+dash.calc('ratings',{inputs:['sessions'],fn:(s)=>{const f=k=>r1(avg(s.map(x=>num(x[k])).filter(v=>v!=null)));
+ return [{metric:'Kiosk visit (helpful)',value:f('satisfaction')},{metric:'Route (how easy)',value:f('ease')}].filter(r=>r.value!=null);}});
+
+const T=[['arrival','Arrival rate','%','≥ 95%',v=>v>=95],['handover','QR handover rate','%','≥ 95%',v=>v>=95],['search','Search success (first try)','%','≥ 95%',v=>v>=95],['abandon','Abandonment rate','%','≤ 5%',v=>v<=5],
+ ['interaction','Kiosk time (median)',' s','≤ 30 s',v=>v<=30],['backtrack','Backtracking per session','','≤ 1',v=>v<=1],['travel','Travel time vs expected','%','≤ 120%',v=>v<=120],['satisfaction','Kiosk rating (1–5)','','≥ 4',v=>v>=4],['ease','Route ease (1–5)','','≥ 4',v=>v>=4]];
+const ready=(id)=>{const d=dash.data(id);return d.data&&d.data.length?d.data:null};
+const el_=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const SRH='#d54407',TINTS=['#d54407','#ef7a45','#f7a77c','#fbcfb5','#fde9dc'];
+const has=()=>dash.data('sessions').data.length>0;
+
+dash.draw('tiles',(el)=>{el.replaceChildren();const row=ready('kpis')[0];
+ T.slice(0,8).forEach(([key,label,unit,tgt,test],i)=>{const v=row[key],none=v==null,ok=!none&&test(v);
+  const t=el_('div','stat'+(i===0?' hi':''));t.append(el_('div','tl',label));const r=el_('div','row'),val=el_('div','tv');
+  val.append(el_('span',null,none?'—':v),none?document.createTextNode(''):el_('small',null,unit));
+  const g=el_('div','tg');g.append(el_('b',none?'na':ok?'ok':'bad',none?'No data yet':ok?'✓ Target met':'✕ Below target'),document.createTextNode('target '+tgt));
+  r.append(val,g);t.append(r);el.append(t)})});
+dash.draw('take',(el)=>{if(!has()){el.textContent='Waiting for the first kiosk session.';return}
+ const r=ready('kpis')[0],known=T.filter(([k])=>r[k]!=null),met=known.filter(([k,,,,t])=>t(r[k])).length;
+ el.textContent=`${met} of ${known.length} measured targets are met across ${r.sessions} sessions.`+(r.arrival!=null?` Arrival is ${r.arrival}%.`:'');});
+
+dash.draw('daily',(el)=>{const d=ready('daily');el.replaceChildren();if(!d)return;
+ const w=Math.max(280,el.clientWidth||600),h=230,m={l:30,r:10,t:10,b:26};const x=d3.scalePoint(d.map(r=>r.day),[m.l,w-m.r]).padding(.4);
+ const top=Math.max(4,Math.ceil(d3.max(d,r=>r.sessions)/4)*4),y=d3.scaleLinear([0,top],[h-m.b,m.t]);
+ const svg=d3.select(el).append('svg').attr('width',w).attr('height',h).attr('role','img').attr('aria-label','Sessions and arrivals per day');
+ y.ticks(4).forEach(t=>{svg.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(t)).attr('y2',y(t)).attr('stroke','#e8e8e8');svg.append('text').attr('x',m.l-6).attr('y',y(t)+4).attr('text-anchor','end').text(t)});
+ d.forEach(r=>svg.append('text').attr('x',x(r.day)).attr('y',h-6).attr('text-anchor','middle').text(r.day));
+ const ln=k=>d3.line().x(r=>x(r.day)).y(r=>y(r[k]))(d);
+ svg.append('path').attr('d',ln('sessions')).attr('fill','none').attr('stroke',SRH).attr('stroke-width',2.5);
+ svg.append('path').attr('d',ln('arrivals')).attr('fill','none').attr('stroke','#ef7a45').attr('stroke-width',2.5).attr('stroke-dasharray','5 4');
+ d.forEach(r=>{svg.append('circle').attr('cx',x(r.day)).attr('cy',y(r.sessions)).attr('r',3.5).attr('fill','#fff').attr('stroke',SRH).attr('stroke-width',2)});
+ const tip=el_('div','tip');tip.hidden=true;el.append(tip);const step=(w-m.l-m.r)/d.length;
+ d.forEach(r=>{const cx=x(r.day);svg.append('rect').attr('x',cx-step/2).attr('y',m.t).attr('width',step).attr('height',h-m.t-m.b).attr('fill','transparent')
+  .on('mouseenter',()=>{tip.hidden=false;tip.replaceChildren(el_('b',null,r.sessions+' sessions'),document.createTextNode(r.day+' · '+r.arrivals+' arrivals'));tip.style.left=cx+'px';tip.style.top=y(r.sessions)+'px'})
+  .on('mouseleave',()=>{tip.hidden=true})});});
+
+dash.draw('gauge',(el)=>{el.replaceChildren();const k=ready('kpis')[0],v=k.arrival;
+ const w=Math.max(220,Math.min(320,el.clientWidth||260)),R=w/2-10,h=R+18;
+ const svg=d3.select(el).append('svg').attr('width',w).attr('height',h).attr('role','img').attr('aria-label','Arrival rate against a 95 percent target');
+ const g=svg.append('g').attr('transform',`translate(${w/2},${R+6})`),a=d3.arc().innerRadius(R-24).outerRadius(R).cornerRadius(12);
+ g.append('path').attr('d',a({startAngle:-Math.PI/2,endAngle:Math.PI/2})).attr('fill','#fbcfb5');
+ if(v!=null)g.append('path').attr('d',a({startAngle:-Math.PI/2,endAngle:-Math.PI/2+Math.PI*Math.min(v,100)/100})).attr('fill',SRH);
+ const ta=-Math.PI/2+Math.PI*.95,cs=Math.cos(ta-Math.PI/2),sn=Math.sin(ta-Math.PI/2);
+ g.append('line').attr('x1',(R-30)*cs).attr('y1',(R-30)*sn).attr('x2',(R+6)*cs).attr('y2',(R+6)*sn).attr('stroke','#0b1b2b').attr('stroke-width',2);
+ const tx=g.append('text').attr('text-anchor','middle').attr('y',-6).style('font-size','30px').style('font-weight','700').style('fill','#0b1b2b');tx.append('tspan').text(v==null?'—':v);if(v!=null)tx.append('tspan').style('font-size','16px').text('%');
+ const bx=el_('div','boxes'),b1=el_('div',null,'Target'),b2=el_('div',null,'Actual');b1.append(el_('b',null,'≥ 95%'));b2.append(el_('b',null,v==null?'—':v+'%'));bx.append(b1,b2);el.append(bx)});
+
+dash.draw('donut',(el)=>{const d=ready('bydest'),k=ready('kpis');el.replaceChildren();if(!d)return;
+ const R=90,w=2*R+10,svg=d3.select(el).append('svg').attr('width',w).attr('height',w).style('display','block').style('margin','0 auto 10px').attr('role','img').attr('aria-label','Sessions by destination');
+ const g=svg.append('g').attr('transform',`translate(${w/2},${w/2})`),arcs=d3.pie().value(r=>r.sessions).sort(null).padAngle(.03)(d),a=d3.arc().innerRadius(R-26).outerRadius(R).cornerRadius(6);
+ g.selectAll('path').data(arcs).join('path').attr('d',a).attr('fill',(x,i)=>TINTS[i]);
+ g.append('text').attr('text-anchor','middle').attr('y',-8).text('Total sessions');
+ g.append('text').attr('text-anchor','middle').attr('y',22).style('font-size','26px').style('font-weight','700').style('fill','#0b1b2b').text(k[0].sessions);
+ d.forEach((r,i)=>{const row=el_('div','lg'),l=el_('span'),dot=el_('i');dot.style.background=TINTS[i];l.append(dot,document.createTextNode(r.destination));row.append(l,el_('b',null,r.sessions));el.append(row)})});
+
+function prog(el,rows,lk,vk,max,fmt){el.replaceChildren();rows.forEach(r=>{const p=el_('div','pr'),t=el_('div','t');t.append(el_('span',null,r[lk]),el_('b',null,r[vk]+(fmt||'')));
+ const trk=el_('div','trk'),sp=el_('span');sp.style.width=Math.min(100,100*r[vk]/max)+'%';trk.append(sp);p.append(t,trk);el.append(p)})}
+[['dest','bydest','destination','arrival',100,'%'],['lang','bylang','language','arrival',100,'%'],['rate','ratings','metric','value',5,'']].forEach(([n,id,lk,vk,max,f])=>dash.draw(n,(el)=>{const d=ready(id);el.replaceChildren();if(d)prog(el,d,lk,vk,max,f)}));
+
+dash.draw('funnel',(el)=>{const d=ready('funnel');el.replaceChildren();if(!d||!d[0].count)return;const max=d[0].count,wrap=el_('div','cols');
+ d.forEach((r,i)=>{const c=el_('div','col'),last=i===d.length-1;c.append(el_('div','l',r.stage),el_('div','n',r.count));
+  const pc=el_('span','pc'+(last?' neg':''),(r.share==null?0:r.share)+'% of all');c.append(pc);
+  const bar=el_('div','bar');bar.style.height=Math.max(10,110*r.count/max)+'px';bar.style.background=last?'#c4361b':TINTS[Math.min(i,3)];c.append(bar);wrap.append(c)});el.append(wrap)});
+dash.draw('abandon',(el)=>{const d=ready('abandon');el.replaceChildren();if(!d){el.append(el_('p','sub','Nobody has given up yet.'));return}
+ const stk=el_('div','stk');d.forEach((r,i)=>{const s=el_('span');s.style.flex=r.count+' 1 0';s.style.background=TINTS[Math.min(i,4)];stk.append(s)});el.append(stk);
+ d.forEach((r,i)=>{const row=el_('div','lg'),l=el_('span'),dot=el_('i');dot.style.background=TINTS[Math.min(i,4)];l.append(dot,document.createTextNode(r.step));row.append(l,el_('b',null,r.share+'%'));el.append(row)})});
+
+/* ---- loading, key, refresh ---- */
+let KEY=null,timer=null;
+const $=id=>document.getElementById(id);
+async function load(){
+ const r=await fetch('/api/sessions',{headers:{'x-key':KEY},cache:'no-store'});
+ if(r.status===401){localStorage.removeItem(KEY_STORE);showGate('That key is not right.');return false}
+ if(r.status===503){showGate((await r.json()).error);return false}
+ const j=await r.json();$('gate').hidden=true;$('app').hidden=false;
+ $('empty').style.display=j.sessions.length?'none':'block';
+ $('upd').textContent='Live · updated '+new Date(j.generated).toLocaleTimeString();
+ dash.run(j.sessions.length?j.sessions:[]);
+ return true}
+function showGate(msg){$('app').hidden=true;$('gate').hidden=false;$('keyerr').textContent=msg||'';clearInterval(timer)}
+function start(){clearInterval(timer);load().then(ok=>{if(ok)timer=setInterval(load,60000)})}
+$('keygo').onclick=()=>{KEY=$('keyin').value.trim();if(!KEY)return;localStorage.setItem(KEY_STORE,KEY);start()};
+$('keyin').addEventListener('keydown',e=>{if(e.key==='Enter')$('keygo').click()});
+$('refresh').onclick=()=>load();
+$('csv').onclick=async()=>{const r=await fetch('/api/export.csv',{headers:{'x-key':KEY}});const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='srh-wayfinder-sessions.csv';a.click()};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>dash.run(),150)});
+KEY=localStorage.getItem(KEY_STORE);if(KEY)start();else showGate('');
+</script></body></html>
