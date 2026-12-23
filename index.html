@@ -204,7 +204,7 @@ body{font-weight:500}
 .bar{background:transparent;border:0;padding:0;margin-top:8px}
 .pill{background:#fff;border:3px solid var(--navy);border-radius:var(--r-md);height:84px}
 .orange .pill{display:none}
-.hdr .time{visibility:hidden}.orange .hdr .time{visibility:visible}
+.hdr .time{visibility:hidden}.orange .pill.dt{display:flex}.scr.orange .hdr .pill.dt .d,.scr.orange .hdr .pill.dt .t{color:#fff}
 .pill.dt{flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 30px;min-width:200px}.pill.dt .d{font-size:22px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut,#5b6670);line-height:1}.pill.dt .t{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .orange .logoMain,.orange .logoMeta{fill:#fff}
 .btn{font-weight:700;border:3px solid transparent}
@@ -326,7 +326,7 @@ body{font-weight:500}
 .ftr .fbtn{border:0!important;background:transparent!important;width:64px;height:64px;border-radius:0!important}
 .ftr .fbtn svg{width:56px;height:56px;stroke:var(--p)!important;fill:none!important;stroke-width:1.8}
 .ftr .fpill{border:2px solid var(--p)!important;color:var(--p)!important;border-radius:var(--r-md)!important;font-weight:700}
-.scr.orange .hdr .pill{display:none!important}
+.scr.orange .hdr .pill:not(.dt){display:none!important}
 .scr.orange .hdr .time{color:#fff!important;font-size:30px}
 .scr.idle{background:#F5F3F1!important}
 .scr .hdr .time{position:static!important;text-align:right;height:42px;line-height:42px;font-weight:500;letter-spacing:.02em;color:var(--navy);font-size:28px;padding-right:0}
