@@ -204,6 +204,8 @@ body{font-weight:500}
 .bar{background:transparent;border:0;padding:0;margin-top:8px}
 .pill{background:#fff;border:3px solid var(--navy);border-radius:var(--r-md);height:84px}
 .orange .pill{display:none}
+.hdr .time{visibility:hidden}.orange .hdr .time{visibility:visible}
+.pill.dt{flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 30px;min-width:200px}.pill.dt .d{font-size:22px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut,#5b6670);line-height:1}.pill.dt .t{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .orange .logoMain,.orange .logoMeta{fill:#fff}
 .btn{font-weight:700;border:3px solid transparent}
 .btn.primary,.btn.dark{background:var(--navy);color:#fff;box-shadow:0 8px 0 var(--p)}
@@ -2890,7 +2892,9 @@ function btn(label,type,a,v,icon){icon=icon||autoIcon(label);return '<button cla
 function chip(label,sel,a,v,cls){return '<button class="chip'+(sel?' sel':'')+(cls?' '+cls:'')+'"'+A(a,v)+'>'+esc(label)+'</button>'}
 function tile_old(icon,label,sel,a,v){return '<button class="tile card'+(sel?' sel':'')+'"'+A(a,v)+'><span class="bub">'+ic(icon)+'</span><span>'+esc(label)+'</span></button>'}
 function info(l,v){return '<div class="info card"><div class="l">'+esc(l)+'</div><div class="v">'+esc(v)+'</div></div>'}
-function hdr(){return '<div class="hdr"><div class="time" id="clk">'+clock()+'</div><div class="bar"><div class="logo">'+LOGO+'</div><div class="pill">'+ic('clock')+'<b id="pillN">'+Math.min(S.left,30)+'</b><span>'+L('seconds','Sek.')+'</span></div></div></div>'}
+function dtParts(){var t=new Date(),de=S.lang==='de';var d=t.toLocaleDateString(de?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(/,/g,'');return [d,('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)]}
+function dtHtml(){var p=dtParts();return '<span class="d">'+p[0]+'</span><span class="t">'+p[1]+'</span>'}
+function hdr(){return '<div class="hdr"><div class="time" id="clk">'+clock()+'</div><div class="bar"><div class="logo">'+LOGO+'</div><div class="pill dt" id="dt">'+dtHtml()+'</div></div></div>'}
 var FLAGS={en:'🇬🇧',de:'🇩🇪',ua:'🇺🇦',hi:'🇮🇳',ar:'🇸🇦'};
 function ftr(home){
  return '<div class="ftr"><div class="help"'+A('go','help')+'>'+L('I Need Help!','Ich brauche Hilfe!')+'</div><div class="right">'+
@@ -3134,7 +3138,7 @@ document.addEventListener('pointerdown',function(){if(S.k!=='idle')S.left=Math.m
 
 /* ---------- timers ---------- */
 setInterval(function(){
- var c=$('#clk');if(c)c.textContent=clock();
+ var c=$('#clk');if(c)c.textContent=clock();var dtE=$('#dt');if(dtE)dtE.innerHTML=dtHtml();
  if(MODE==='kiosk'){
   if(S.k!=='idle'&&S.k!=='unavailable'){
    S.left--;
