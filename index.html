@@ -370,7 +370,7 @@ body{font-weight:500}
 .badge svg{width:52px!important;height:52px!important}
 .rate{gap:12px}.rate button{height:160px;border-radius:16px;background:#fff;border:2px solid var(--bd);font-size:48px}
 .rate button.sel{background:var(--p);border-color:var(--p)}
-.rate button{font-size:72px;line-height:1;padding:0;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.rate button:not(.sel){filter:grayscale(.55);opacity:.8}.rate button.sel{background:var(--p1,#fde9dc);border-color:var(--p);filter:none;opacity:1}
+.rate button{height:210px;font-size:96px;line-height:1;padding:0;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.rate button:not(.sel){filter:grayscale(.55);opacity:.8}.rate button.sel{background:var(--p1,#fde9dc);border-color:var(--p);filter:none;opacity:1}
 .ta{height:216px;font-size:28px;padding:22px 26px}
 h3.q{font-size:32px;font-weight:700;margin:0}
 .row .bub{border-radius:24px 24px 24px 4px}
@@ -3043,7 +3043,7 @@ SCREENS.help=function(){
 SCREENS.feedback=function(){
  return shell(content('<h2>'+L('Help & feedback','Hilfe & Feedback')+'</h2><h3 class="q">'+L('How was your visit to this kiosk?','Wie war dein Besuch an diesem Terminal?')+'</h3>'+
  '<div class="rate">'+[[1,'😡',L('Very bad','Sehr schlecht')],[2,'🙁',L('Bad','Schlecht')],[3,'😐',L('Okay','Okay')],[4,'🙂',L('Good','Gut')],[5,'😍',L('Great','Sehr gut')]].map(function(e){return '<button class="'+(S.rate===e[0]?'sel':'')+'" aria-label="'+e[2]+'"'+A('rate',String(e[0]))+'>'+e[1]+'</button>'}).join('')+'</div>'+
- '<textarea class="ta" id="cm" placeholder="'+L('Add a comment (optional)','Kommentar hinzufügen (optional)')+'">'+esc(S.comment)+'</textarea>')+actions(btn(L('Send feedback','Feedback senden'),'primary','sendfb','','check')+btn(L('Skip','Überspringen'),'secondary','go','idle','pen')))};
+'')+'')};
 SCREENS.thanks=function(){
  return shell('<div class="thx"><div class="arv big"><i class="r r1"></i><i class="r r2"></i><i class="r r3"></i><span class="cf c1"></span><span class="cf c2"></span><span class="cf c3"></span><span class="cf c4"></span><span class="cf c5"></span><span class="cf c6"></span><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="disc" cx="60" cy="60" r="46"/><path class="tick" d="M38 62l16 16 30-34"/></svg></div><h2 class="center thxh">'+L('Thank you!','Danke!')+'</h2><p class="center thxp">'+L('Your feedback helps us improve.','Dein Feedback hilft uns weiter.')+'</p></div>')};
 
@@ -3116,7 +3116,7 @@ var ACT={
  ev:function(v){S.ev=+v;bump();render()},
  evGo:function(v){S.dest=ALL.community;go(v)},
  hubsel:function(v){S.hub=v;bump();render()},
- rate:function(v){S.rate=+v;bump();render()},
+ rate:function(v){S.rate=+v;LOG('feedback_submitted',{rating:S.rate});go('thanks')},
  sendfb:function(){LOG('feedback_submitted',{rating:S.rate});go('thanks')},
  stay:function(){S.warn=false;bump();render()},
  closemodal:function(){S.modal=null;bump();render()},
